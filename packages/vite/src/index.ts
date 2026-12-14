@@ -37,11 +37,11 @@ export function fileToRoutePath(appDir: string, file: string): string {
   if (!segments.length) return "/";
 
   return `/${segments.map((part) => {
-    const dynamic = /^\[(.+)\]$/.exec(part);
-    if (dynamic) return `:${dynamic[1]}`;
     if (part.startsWith("[...") && part.endsWith("]")) {
       return `*${part.slice(4, -1)}`;
     }
+    const dynamic = /^\\[(.+)\\]$/.exec(part);
+    if (dynamic) return `:${dynamic[1]}`;
     return part;
   }).join("/")}`;
 }
