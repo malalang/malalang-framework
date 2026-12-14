@@ -48,7 +48,7 @@ program.command("build").description("Build client and API server").action(async
     build: { outDir: resolve(outputDir, "client"), emptyOutDir: true } });
   await build({ configFile: false, root, plugins: [malalang({ appDir: config.appDir })],
     build: { ssr: MALALANG_API_ROUTES_ID, outDir: resolve(outputDir, "server"), emptyOutDir: true,
-      rollupOptions: { output: { entryFileNames: "server.js", format: "es" } } } });
+      rollupOptions: { output: { entryFileNames: "server.mjs", format: "es" } } } });
   console.log("Malalang production build created in", outputDir);
 });
 
@@ -56,7 +56,7 @@ program.command("start").description("Start production API and client server").o
   .action(async (options: { port?: string }) => {
     const root = process.cwd(); const config = resolveConfig(await loadConfig(root));
     const outputDir = resolve(root, config.outDir);
-    const serverEntry = pathToFileURL(resolve(outputDir, "server", "server.js")).href;
+    const serverEntry = pathToFileURL(resolve(outputDir, "server", "server.mjs")).href;
     const loaded = await import(serverEntry) as { apiRoutes?: ApiRouteDefinition[] };
     if (!Array.isArray(loaded.apiRoutes)) throw new Error("Production API route manifest is missing. Run malalang build first.");
     const server = createProductionServer({ routes: loaded.apiRoutes, staticDir: resolve(outputDir, "client") });
