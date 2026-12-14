@@ -14,7 +14,8 @@ Runtime adapters: Node.js first | Vercel | Docker | future runtimes
 ## Packages
 - `@malalang/core`: config schema, shared types and plugin contracts.
 - `@malalang/router`: URL matching and route ordering.
-- `@malalang/vite`: filesystem route discovery and Vite virtual modules.
+- `@malalang/vite`: filesystem page/layout discovery and Vite virtual modules.
+- `@malalang/server`: Node HTTP adapter for explicit API route definitions, method dispatch and Web Request/Response handlers.
 - `@malalang/cli`: dev/build/start/info commands.
 - `create-malalang`: project scaffolding.
 
@@ -25,7 +26,7 @@ Future packages: server, render, cache, compiler and deployment adapters.
 - `src/app/about/page.tsx`: static page.
 - `src/app/posts/[slug]/page.tsx`: dynamic segment.
 - `src/app/layout.tsx`: root layout; nested `layout.tsx` files wrap pages from root to leaf.
-- `route.ts`: planned server endpoint convention.
+- `src/app/api/**/route.ts`: planned automatic API endpoint convention; the current server package accepts explicit route definitions.
 
 ## Rendering roadmap
 1. Client-side routing, route parameters, nested layouts and Vite integration (in progress).
