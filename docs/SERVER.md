@@ -46,4 +46,4 @@ server.listen(3001, "127.0.0.1");
 
 ## Current boundary
 
-This package currently accepts an explicit route table. Automatic discovery of `src/app/api/**/route.ts` files and integration with the `malalang dev` / `malalang start` commands are the next server milestone. Do not treat the adapter as a complete production deployment runtime yet.
+The server package accepts explicit route tables. The Vite development plugin now discovers `src/app/api/**/route.ts` files and dispatches them through this runtime during `malalang dev`. Production API route bundling and `malalang start` integration remain in progress. Do not treat the adapter as a complete production deployment runtime yet.
