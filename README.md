@@ -18,6 +18,8 @@ pnpm typecheck
 pnpm test
 ```
 
+For a generated application, run `pnpm malalang build` and then `pnpm malalang start` (after installing the published or locally linked Malalang packages).
+
 ## Principles
 1. TypeScript-first public APIs.
 2. Clear server/browser boundaries.
@@ -27,6 +29,6 @@ pnpm test
 6. Security-first handling of secrets and server-only modules.
 
 ## Current scope
-The current foundation includes static, dynamic and catch-all file-system routes, deterministic route precedence, route parameters, nested `layout.tsx` composition, client-side link navigation, Vite hot-module invalidation, a basic project generator and an explicit-route Node HTTP API runtime (`@malalang/server`) with method dispatch, request parsing and body-size limits. The development server discovers `src/app/api/**/route.ts` files and dispatches them through the Node runtime; production build/start integration is still in progress. The generator depends on Malalang packages being published to a package registry or linked locally. SSR, streaming, caching and server actions are not yet implemented.
+The current foundation includes static, dynamic and catch-all file-system routes, deterministic route precedence, route parameters, nested `layout.tsx` composition, client-side link navigation, Vite hot-module invalidation, a basic project generator and an explicit-route Node HTTP API runtime (`@malalang/server`) with method dispatch, request parsing and body-size limits. The development server discovers `src/app/api/**/route.ts` files and dispatches them through the Node runtime. `malalang build` now creates separate client and API-server outputs, and `malalang start` serves the built client and API routes from one Node HTTP server. The generator depends on Malalang packages being published to a package registry or linked locally. SSR, streaming, caching and server actions are not yet implemented.
 
 MIT licensed. See [LICENSE](./LICENSE).
