@@ -189,9 +189,9 @@ export function malalang(options: { appDir?: string } = {}): Plugin {
         );
         const entries = apiRoutes.map((route, index) => {
           const methods = API_METHODS.map((method) =>
-            `${method}: typeof ApiRoute${index}.${method} === "function" ? ApiRoute${index}.${method} : undefined`
+            `${method}: ApiRoute${index}.${method}`
           ).join(", ");
-          return `{ path: ${JSON.stringify(route.path)}, id: ${JSON.stringify(route.id)}, methods: { ${methods} } }`;
+          return `{ path: ${JSON.stringify(route.path)}, id: ${JSON.stringify(route.id)}, methods: Object.fromEntries(Object.entries({ ${methods} }).filter(([, handler]) => typeof handler === "function")) }`;
         });
 
         return `${imports.join("\n")}\nexport const apiRoutes = [${entries.join(",\n")}];`;
