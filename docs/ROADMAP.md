@@ -18,7 +18,8 @@
 
 ## Milestone 0.3 — Server foundation
 - [x] Node HTTP runtime package for explicit route tables
-- [ ] Automatic API route convention and CLI integration
+- [x] Automatic API route discovery and development-server dispatch
+- [ ] Production API route build and start integration
 - [x] HTTP method dispatch, request parsing and response handling
 - [ ] Middleware lifecycle and request-scoped context
 
