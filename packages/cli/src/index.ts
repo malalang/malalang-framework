@@ -1,55 +1,75 @@
 #!/usr/bin/env node
 import { access } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { Command } from "commander";
 import { createJiti } from "jiti";
-import { build, createServer, preview } from "vite";
+import { build, createServer } from "vite";
 import { resolveConfig, type MalalangConfig } from "@malalang/core";
-import { malalang } from "@malalang/vite";
+import { malalang, MALALANG_API_ROUTES_ID } from "@malalang/vite";
+import { createProductionServer, type ApiRouteDefinition } from "@malalang/server";
 
 async function loadConfig(root: string): Promise<MalalangConfig> {
   const path = resolve(root, "malalang.config.ts");
   try {
     await access(path);
-    const jiti = createJiti(import.meta.url);
-    const loaded = await jiti.import(path) as { default?: MalalangConfig };
+    const loaded = await createJiti(import.meta.url).import(path) as { default?: MalalangConfig };
     return loaded.default ?? {};
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};
     throw error;
   }
 }
+
+function getPort(value: string | undefined, fallback: number): number {
+  if (value === undefined) return fallback;
+  const port = Number(value);
+  if (!Number.isInteger(port) || port < 0 || port > 65535) throw new RangeError("Port must be an integer between 0 and 65535.");
+  return port;
+}
+
 const program = new Command();
 program.name("malalang").description("Malalang full-stack React framework").version("0.1.0");
+
 program.command("dev").description("Start development server").option("-p, --port <port>", "Port")
   .action(async (options: { port?: string }) => {
-    const root = process.cwd();
-    const config = resolveConfig(await loadConfig(root));
+    const root = process.cwd(); const config = resolveConfig(await loadConfig(root));
     const server = await createServer({
       configFile: false, root, plugins: [malalang({ appDir: config.appDir })],
-      server: { host: config.server.host, port: options.port ? Number(options.port) : config.server.port }
+      server: { host: config.server.host, port: getPort(options.port, config.server.port) }
     });
-    await server.listen();
-    server.printUrls();
+    await server.listen(); server.printUrls();
   });
-program.command("build").description("Build application").action(async () => {
-  const root = process.cwd();
-  const config = resolveConfig(await loadConfig(root));
+
+program.command("build").description("Build client and API server").action(async () => {
+  const root = process.cwd(); const config = resolveConfig(await loadConfig(root));
+  const outputDir = resolve(root, config.outDir);
   await build({ configFile: false, root, plugins: [malalang({ appDir: config.appDir })],
-    build: { outDir: resolve(root, config.outDir, "client"), emptyOutDir: true } });
+    build: { outDir: resolve(outputDir, "client"), emptyOutDir: true } });
+  await build({ configFile: false, root, plugins: [malalang({ appDir: config.appDir })],
+    build: { ssr: MALALANG_API_ROUTES_ID, outDir: resolve(outputDir, "server"), emptyOutDir: true,
+      rollupOptions: { output: { entryFileNames: "server.js", format: "es" } } } });
+  console.log("Malalang production build created in", outputDir);
 });
-program.command("start").description("Preview production client build").option("-p, --port <port>", "Port")
+
+program.command("start").description("Start production API and client server").option("-p, --port <port>", "Port")
   .action(async (options: { port?: string }) => {
-    const root = process.cwd();
-    const config = resolveConfig(await loadConfig(root));
-    const server = await preview({ configFile: false, root,
-      build: { outDir: resolve(root, config.outDir, "client") },
-      preview: { host: config.server.host, port: options.port ? Number(options.port) : config.server.port } });
-    server.printUrls();
+    const root = process.cwd(); const config = resolveConfig(await loadConfig(root));
+    const outputDir = resolve(root, config.outDir);
+    const serverEntry = pathToFileURL(resolve(outputDir, "server", "server.js")).href;
+    const loaded = await import(serverEntry) as { apiRoutes?: ApiRouteDefinition[] };
+    if (!Array.isArray(loaded.apiRoutes)) throw new Error("Production API route manifest is missing. Run malalang build first.");
+    const server = createProductionServer({ routes: loaded.apiRoutes, staticDir: resolve(outputDir, "client") });
+    server.listen(getPort(options.port, config.server.port), config.server.host, () => {
+      const address = server.address();
+      const port = typeof address === "object" && address ? address.port : config.server.port;
+      console.log("Malalang production server listening at http://" + config.server.host + ":" + port);
+    });
   });
+
 program.command("info").description("Print runtime information")
-  .action(() => console.log(`Malalang 0.1.0\nNode ${process.version}\nPlatform ${process.platform} ${process.arch}`));
+  .action(() => console.log("Malalang 0.1.0\nNode " + process.version + "\nPlatform " + process.platform + " " + process.arch));
+
 program.parseAsync(process.argv).catch((error: unknown) => {
-  console.error("Malalang command failed:", error);
-  process.exitCode = 1;
+  console.error("Malalang command failed:", error); process.exitCode = 1;
 });
