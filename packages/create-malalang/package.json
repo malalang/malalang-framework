@@ -1,0 +1,1 @@
+{"name":"create-malalang","version":"0.1.0","type":"module","bin":{"create-malalang":"./dist/index.js"},"scripts":{"build":"tsup src/index.ts --format esm --dts --bundle","typecheck":"tsc -p tsconfig.json --noEmit","clean":"rm -rf dist"},"dependencies":{"commander":"^13.1.0"},"devDependencies":{"@types/node":"^22.15.0","tsup":"^8.4.0","typescript":"^5.8.3"}}
