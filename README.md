@@ -18,7 +18,7 @@ pnpm typecheck
 pnpm test
 ```
 
-For a generated application, run `pnpm malalang build` and then `pnpm malalang start` (after installing the published or locally linked Malalang packages).
+For a generated application, run `pnpm build` and then `pnpm start` (after installing the published or locally linked Malalang packages).
 
 ## Principles
 1. TypeScript-first public APIs.
