@@ -17,10 +17,10 @@
 - [ ] Production build fixture tests
 
 ## Milestone 0.3 — Server foundation
-- [ ] Node HTTP runtime
-- [ ] API route convention and method dispatch
-- [ ] Middleware lifecycle
-- [ ] Request/response helpers
+- [x] Node HTTP runtime package for explicit route tables
+- [ ] Automatic API route convention and CLI integration
+- [x] HTTP method dispatch, request parsing and response handling
+- [ ] Middleware lifecycle and request-scoped context
 
 ## Milestone 0.4 — React server rendering
 - [ ] SSR and hydration
