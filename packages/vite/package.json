@@ -11,7 +11,8 @@
     }
   },
   "dependencies": {
-    "@malalang/router": "workspace:*"
+    "@malalang/router": "workspace:*",
+    "@malalang/server": "workspace:*"
   },
   "peerDependencies": {
     "vite": "^6.0.0 || ^7.0.0"
