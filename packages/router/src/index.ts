@@ -3,8 +3,8 @@ export interface RouteDefinition {
   id: string;
 }
 
-export interface RouteMatch {
-  route: RouteDefinition;
+export interface RouteMatch<T extends RouteDefinition = RouteDefinition> {
+  route: T;
   params: Record<string, string>;
 }
 
