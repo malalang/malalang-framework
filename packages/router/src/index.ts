@@ -78,7 +78,7 @@ export function sortRoutes<T extends RouteDefinition>(routes: T[]): T[] {
 }
 
 /** Match a pathname against file-system style route definitions. */
-export function matchRoute(pathname: string, routes: RouteDefinition[]): RouteMatch | null {
+export function matchRoute<T extends RouteDefinition>(pathname: string, routes: T[]): RouteMatch<T> | null {
   const cleanPath = normalizePath(pathname);
 
   for (const route of sortRoutes(routes)) {
