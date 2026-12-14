@@ -54,8 +54,8 @@ The server package accepts explicit route tables. The Vite plugin discovers `src
 After dependencies are installed in an application:
 
 ```bash
-pnpm malalang build
-pnpm malalang start
+pnpm build
+pnpm start
 ```
 
-The production server uses the configured `server.host` and `server.port`. Override the port with `pnpm malalang start -- --port 4000`. Browser routes that do not map to a static asset fall back to the built `index.html`; missing asset paths and unknown `/api` paths return 404 responses.
+The production server uses the configured `server.host` and `server.port`. Override the port with `pnpm start -- --port 4000`. Browser routes that do not map to a static asset fall back to the built `index.html`; missing asset paths and unknown `/api` paths return 404 responses.
