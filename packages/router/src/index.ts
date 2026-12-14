@@ -73,7 +73,7 @@ function compilePattern(pattern: string): { expression: RegExp; names: string[] 
 }
 
 /** Sort routes from most specific to least specific, segment by segment. */
-export function sortRoutes(routes: RouteDefinition[]): RouteDefinition[] {
+export function sortRoutes<T extends RouteDefinition>(routes: T[]): T[] {
   return [...routes].sort(compareRoutes);
 }
 
