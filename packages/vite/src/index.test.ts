@@ -1,8 +1,8 @@
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { discoverPages, fileToRoutePath } from "./index.js";
+import { discoverLayouts, discoverPages, fileToRoutePath, layoutsForPage } from "./index.js";
 
 let root = "";
 
@@ -29,7 +29,7 @@ describe("fileToRoutePath", () => {
   });
 });
 
-describe("discoverPages", () => {
+describe("file discovery", () => {
   it("recursively discovers and sorts page.tsx files only", async () => {
     root = await mkdtemp(join(tmpdir(), "malalang-vite-"));
     await mkdir(join(root, "blog", "[slug]"), { recursive: true });
@@ -39,14 +39,31 @@ describe("discoverPages", () => {
     await writeFile(join(root, "about", "page.tsx"), "export default function About() {}");
     await writeFile(join(root, "not-a-page.tsx"), "export {}");
 
-    expect((await discoverPages(root)).map((file) => file.replace(root, ""))).toEqual([
-      "/about/page.tsx",
-      "/blog/[slug]/page.tsx",
-      "/page.tsx"
+    const pages = await discoverPages(root);
+    expect(pages.map((file) => relative(root, file).replaceAll("\\", "/"))).toEqual([
+      "about/page.tsx",
+      "blog/[slug]/page.tsx",
+      "page.tsx"
     ]);
   });
 
-  it("returns an empty array for a missing app directory", async () => {
-    expect(await discoverPages(join(tmpdir(), "malalang-directory-that-does-not-exist"))).toEqual([]);
+  it("discovers nested layouts and applies them from root to leaf", async () => {
+    root = await mkdtemp(join(tmpdir(), "malalang-layouts-"));
+    await mkdir(join(root, "dashboard", "settings"), { recursive: true });
+    const rootLayout = join(root, "layout.tsx");
+    const dashboardLayout = join(root, "dashboard", "layout.tsx");
+    const page = join(root, "dashboard", "settings", "page.tsx");
+    await writeFile(rootLayout, "export default function RootLayout() {}");
+    await writeFile(dashboardLayout, "export default function DashboardLayout() {}");
+    await writeFile(page, "export default function SettingsPage() {}");
+
+    const layouts = await discoverLayouts(root);
+    expect(layoutsForPage(root, page, layouts)).toEqual([rootLayout, dashboardLayout]);
+  });
+
+  it("returns empty arrays for missing app directories", async () => {
+    const missing = join(tmpdir(), "malalang-directory-that-does-not-exist");
+    expect(await discoverPages(missing)).toEqual([]);
+    expect(await discoverLayouts(missing)).toEqual([]);
   });
 });
