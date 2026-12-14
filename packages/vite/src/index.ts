@@ -40,7 +40,7 @@ export function fileToRoutePath(appDir: string, file: string): string {
     if (part.startsWith("[...") && part.endsWith("]")) {
       return `*${part.slice(4, -1)}`;
     }
-    const dynamic = /^\\[(.+)\\]$/.exec(part);
+    const dynamic = /^\[(.+)\]$/.exec(part);
     if (dynamic) return `:${dynamic[1]}`;
     return part;
   }).join("/")}`;
