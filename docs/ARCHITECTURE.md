@@ -26,7 +26,7 @@ Future packages: server, render, cache, compiler and deployment adapters.
 - `src/app/about/page.tsx`: static page.
 - `src/app/posts/[slug]/page.tsx`: dynamic segment.
 - `src/app/layout.tsx`: root layout; nested `layout.tsx` files wrap pages from root to leaf.
-- `src/app/api/**/route.ts`: planned automatic API endpoint convention; the current server package accepts explicit route definitions.
+- `src/app/api/**/route.ts`: API endpoint convention, discovered by the Vite development server; production build/start integration remains in progress.
 
 ## Rendering roadmap
 1. Client-side routing, route parameters, nested layouts and Vite integration (in progress).
