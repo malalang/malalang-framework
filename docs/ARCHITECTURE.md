@@ -24,11 +24,11 @@ Future packages: server, render, cache, compiler and deployment adapters.
 - `src/app/page.tsx`: root page.
 - `src/app/about/page.tsx`: static page.
 - `src/app/posts/[slug]/page.tsx`: dynamic segment.
-- `layout.tsx`: planned nested layout boundary.
+- `src/app/layout.tsx`: root layout; nested `layout.tsx` files wrap pages from root to leaf.
 - `route.ts`: planned server endpoint convention.
 
 ## Rendering roadmap
-1. Client-side routing and Vite integration.
+1. Client-side routing, route parameters, nested layouts and Vite integration (in progress).
 2. Node request runtime and API handlers.
 3. React SSR and hydration.
 4. Static generation.
