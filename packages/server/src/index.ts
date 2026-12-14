@@ -108,12 +108,7 @@ async function handleRequest(
       return;
     }
 
-    const bodyLimit = options.bodyLimit ?? 1_048_576;
-    if (!Number.isSafeInteger(bodyLimit) || bodyLimit < 0) {
-      throw new RangeError("bodyLimit must be a non-negative safe integer.");
-    }
-
-    const rawBody = await readBody(incoming, bodyLimit);
+    const rawBody = await readBody(incoming, options.bodyLimit ?? 1_048_576);
     const body = method === "GET" || method === "HEAD" ? undefined : rawBody;
 
     const controller = new AbortController();
