@@ -22,16 +22,16 @@ const files: Record<string, string> = {
     scripts: { dev: "malalang dev", build: "malalang build", start: "malalang start" },
     dependencies: {
       "@malalang/cli": "^0.1.0", "@malalang/core": "^0.1.0",
-      "@malalang/vite": "^0.1.0", react: "^19.0.0", "react-dom": "^19.0.0"
+      "@malalang/vite": "^0.1.0", "@malalang/router": "^0.1.0", react: "^19.0.0", "react-dom": "^19.0.0"
     },
-    devDependencies: { "@types/react": "^19.0.0", "@types/react-dom": "^19.0.0", typescript: "^5.8.3" }
+    devDependencies: { "@types/react": "^19.0.0", "@types/react-dom": "^19.0.0", typescript: "^5.8.3", vite: "^6.3.0" }
   }, null, 2),
   "index.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"UTF-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/><title>Malalang App</title></head><body><div id=\"root\"></div><script type=\"module\" src=\"/src/main.tsx\"></script></body></html>\n",
   "malalang.config.ts": 'import { defineConfig } from "@malalang/core";\nexport default defineConfig({ server: { port: 3000 } });\n',
   "tsconfig.json": JSON.stringify({ compilerOptions: { target: "ES2022", lib: ["ES2022","DOM","DOM.Iterable"], module: "ESNext", moduleResolution: "Bundler", jsx: "react-jsx", strict: true, skipLibCheck: true, noEmit: true }, include: ["src"] }, null, 2),
   "src/app/page.tsx": 'export default function HomePage() { return <main><h1>Welcome to Malalang</h1><p>Your application starts here.</p></main>; }\n',
-  "src/main.tsx": 'import React from "react";\nimport { createRoot } from "react-dom/client";\nimport { routes } from "virtual:malalang-routes";\nimport "./styles.css";\nfunction App() { const [path, setPath] = React.useState(location.pathname); React.useEffect(() => { const onPop = () => setPath(location.pathname); addEventListener("popstate", onPop); return () => removeEventListener("popstate", onPop); }, []); const route = routes.find((item) => item.path === path); const Page = route?.component; return Page ? <Page /> : <h1>404 - Page not found</h1>; }\ncreateRoot(document.getElementById("root")!).render(<React.StrictMode><App /></React.StrictMode>);\n',
-  "src/vite-env.d.ts": '/// <reference types="vite/client" />\ndeclare module "virtual:malalang-routes" { import type { ComponentType } from "react"; export const routes: { path: string; id: string; component: ComponentType }[]; }\n',
+  "src/main.tsx": 'import React from "react";\nimport { createRoot } from "react-dom/client";\nimport { routes } from "virtual:malalang-routes";\nimport { matchRoute } from "@malalang/router";\nimport "./styles.css";\nfunction App() { const [path, setPath] = React.useState(location.pathname); React.useEffect(() => { const onPop = () => setPath(location.pathname); addEventListener("popstate", onPop); return () => removeEventListener("popstate", onPop); }, []); const match = matchRoute(path, routes); const route = routes.find((item) => item.id === match?.route.id); const Page = route?.component; return Page ? <Page params={match?.params ?? {}} /> : <h1>404 - Page not found</h1>; }\ncreateRoot(document.getElementById("root")!).render(<React.StrictMode><App /></React.StrictMode>);\n',
+  "src/vite-env.d.ts": '/// <reference types="vite/client" />\ndeclare module "virtual:malalang-routes" { import type { ComponentType } from "react"; export const routes: { path: string; id: string; component: ComponentType<{ params?: Record<string, string> }> }[]; }\n',
   "src/styles.css": "body { margin: 0; font-family: system-ui, sans-serif; color: #172033; } main { max-width: 48rem; margin: 12vh auto; padding: 2rem; } h1 { font-size: clamp(2rem, 6vw, 4rem); }\n"
 };
 for (const [path, content] of Object.entries(files)) {
