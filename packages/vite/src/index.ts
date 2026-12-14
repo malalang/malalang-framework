@@ -201,7 +201,8 @@ export function malalang(options: { appDir?: string } = {}): Plugin {
     },
     async handleHotUpdate(context) {
       const isPageOrLayout = context.file.endsWith("page.tsx") || context.file.endsWith("layout.tsx");
-      const apiDirectory = resolve(appDir, "api");\n      const isApiRoute = context.file.endsWith("route.ts") && context.file.startsWith(`${apiDirectory}${sep}`);
+      const apiDirectory = resolve(appDir, "api");
+      const isApiRoute = context.file.endsWith("route.ts") && context.file.startsWith(`${apiDirectory}${sep}`);
       if (!context.file.startsWith(appDir) || (!isPageOrLayout && !isApiRoute)) return;
 
       await refresh();
