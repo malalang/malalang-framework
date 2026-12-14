@@ -7,12 +7,13 @@ let server: Server | undefined;
 let baseUrl = "";
 
 async function start(routes: ApiRouteDefinition[], bodyLimit?: number): Promise<void> {
-  server = createNodeServer({ routes, bodyLimit });
+  const current = createNodeServer({ routes, bodyLimit });
+  server = current;
   await new Promise<void>((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(0, "127.0.0.1", resolve);
+    current.once("error", reject);
+    current.listen(0, "127.0.0.1", resolve);
   });
-  const address = server.address() as AddressInfo;
+  const address = current.address() as AddressInfo;
   baseUrl = `http://127.0.0.1:${address.port}`;
 }
 
