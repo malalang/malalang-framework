@@ -46,4 +46,16 @@ server.listen(3001, "127.0.0.1");
 
 ## Current boundary
 
-The server package accepts explicit route tables. The Vite development plugin now discovers `src/app/api/**/route.ts` files and dispatches them through this runtime during `malalang dev`. Production API route bundling and `malalang start` integration remain in progress. Do not treat the adapter as a complete production deployment runtime yet.
+The server package accepts explicit route tables. The Vite plugin discovers `src/app/api/**/route.ts` files in development and production builds. `malalang build` writes the client to `.malalang/client` and a bundled API route manifest to `.malalang/server/server.js`. `malalang start` imports that manifest and serves API handlers alongside static client files. Do not treat the adapter as a complete production deployment runtime yet.
+
+
+## Production commands
+
+After dependencies are installed in an application:
+
+```bash
+pnpm malalang build
+pnpm malalang start
+```
+
+The production server uses the configured `server.host` and `server.port`. Override the port with `pnpm malalang start -- --port 4000`. Browser routes that do not map to a static asset fall back to the built `index.html`; missing asset paths and unknown `/api` paths return 404 responses.
