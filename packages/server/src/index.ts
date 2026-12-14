@@ -29,14 +29,19 @@ class PayloadTooLargeError extends Error {
 async function readBody(request: IncomingMessage, limit: number): Promise<ArrayBuffer | undefined> {
   const chunks: Buffer[] = [];
   let size = 0;
+  let tooLarge = false;
 
   for await (const chunk of request) {
     const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
     size += buffer.byteLength;
-    if (size > limit) throw new PayloadTooLargeError(limit);
-    chunks.push(buffer);
+    if (size > limit) {
+      tooLarge = true;
+      continue;
+    }
+    if (!tooLarge) chunks.push(buffer);
   }
 
+  if (tooLarge) throw new PayloadTooLargeError(limit);
   if (size === 0) return undefined;
   const body = Buffer.concat(chunks);
   return body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength) as ArrayBuffer;
@@ -75,6 +80,10 @@ async function handleRequest(
   try {
     const method = (incoming.method ?? "GET").toUpperCase();
     const url = new URL(incoming.url ?? "/", "http://malalang.local");
+    if (url.origin !== "http://malalang.local") {
+      sendJson(outgoing, 400, { error: "Bad Request" });
+      return;
+    }
     const match = matchRoute(url.pathname, options.routes);
 
     if (!match) {
@@ -104,9 +113,8 @@ async function handleRequest(
       throw new RangeError("bodyLimit must be a non-negative safe integer.");
     }
 
-    const body = method === "GET" || method === "HEAD"
-      ? undefined
-      : await readBody(incoming, bodyLimit);
+    const rawBody = await readBody(incoming, bodyLimit);
+    const body = method === "GET" || method === "HEAD" ? undefined : rawBody;
 
     const controller = new AbortController();
     incoming.once("aborted", () => controller.abort());
@@ -130,7 +138,11 @@ async function handleRequest(
     const responseBody = await result.arrayBuffer();
     outgoing.end(Buffer.from(responseBody));
   } catch (error) {
-    options.onError?.(error, request);
+    try {
+      options.onError?.(error, request);
+    } catch {
+      // An error reporter must not prevent the framework from sending a safe response.
+    }
     if (outgoing.destroyed || outgoing.headersSent) {
       outgoing.destroy();
       return;
@@ -147,6 +159,11 @@ async function handleRequest(
 
 /** Create a Node HTTP request listener for explicit API route definitions. */
 export function createNodeRequestListener(options: NodeServerOptions): RequestListener {
+  const bodyLimit = options.bodyLimit ?? 1_048_576;
+  if (!Number.isSafeInteger(bodyLimit) || bodyLimit < 0) {
+    throw new RangeError("bodyLimit must be a non-negative safe integer.");
+  }
+
   return (request, response) => {
     void handleRequest(request, response, options);
   };
