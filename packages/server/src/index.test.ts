@@ -22,9 +22,10 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  if (server?.listening) {
+  const current = server;
+  if (current?.listening) {
     await new Promise<void>((resolve, reject) => {
-      server.close((error) => error ? reject(error) : resolve());
+      current.close((error) => error ? reject(error) : resolve());
     });
   }
 });
