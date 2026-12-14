@@ -27,6 +27,6 @@ pnpm test
 6. Security-first handling of secrets and server-only modules.
 
 ## Current scope
-The current foundation includes static, dynamic and catch-all file-system routes, deterministic route precedence, route parameters, nested `layout.tsx` composition, client-side link navigation, Vite hot-module invalidation, a basic project generator and an explicit-route Node HTTP API runtime (`@malalang/server`) with method dispatch, request parsing and body-size limits. Automatic `route.ts` discovery and CLI integration are still in progress. The generator depends on Malalang packages being published to a package registry or linked locally. SSR, streaming, caching and server actions are not yet implemented.
+The current foundation includes static, dynamic and catch-all file-system routes, deterministic route precedence, route parameters, nested `layout.tsx` composition, client-side link navigation, Vite hot-module invalidation, a basic project generator and an explicit-route Node HTTP API runtime (`@malalang/server`) with method dispatch, request parsing and body-size limits. The development server discovers `src/app/api/**/route.ts` files and dispatches them through the Node runtime; production build/start integration is still in progress. The generator depends on Malalang packages being published to a package registry or linked locally. SSR, streaming, caching and server actions are not yet implemented.
 
 MIT licensed. See [LICENSE](./LICENSE).
