@@ -32,7 +32,7 @@ function compareRoutes(a: RouteDefinition, b: RouteDefinition): number {
     if (difference !== 0) return difference;
   }
 
-  return right.length - left.length || a.path.localeCompare(b.path);
+  if (left.length === 0 || right.length === 0) return left.length - right.length;\n  return right.length - left.length || a.path.localeCompare(b.path);
 }
 
 function compilePattern(pattern: string): { expression: RegExp; names: string[] } {
