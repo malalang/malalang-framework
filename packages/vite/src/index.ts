@@ -1,16 +1,27 @@
 import { readdir } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
+import type { RequestListener } from "node:http";
 import type { Plugin } from "vite";
+import { createNodeRequestListener, type ApiRouteDefinition } from "@malalang/server";
 import { sortRoutes } from "@malalang/router";
 
 export const MALALANG_ROUTES_ID = "virtual:malalang-routes";
+export const MALALANG_API_ROUTES_ID = "virtual:malalang-api-routes";
 const RESOLVED_ROUTES_ID = `\0${MALALANG_ROUTES_ID}`;
+const RESOLVED_API_ROUTES_ID = `\0${MALALANG_API_ROUTES_ID}`;
+const API_METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"] as const;
 
 export interface DiscoveredRoute {
   path: string;
   id: string;
   importPath: string;
   layoutPaths: string[];
+}
+
+export interface DiscoveredApiRoute {
+  path: string;
+  id: string;
+  importPath: string;
 }
 
 async function discoverFiles(directory: string, fileName: string): Promise<string[]> {
@@ -41,7 +52,12 @@ export function discoverLayouts(directory: string): Promise<string[]> {
   return discoverFiles(directory, "layout.tsx");
 }
 
-/** Convert a page file path into its public URL route. */
+/** Discover route.ts handlers beneath src/app/api. */
+export function discoverApiRoutes(appDir: string): Promise<string[]> {
+  return discoverFiles(join(appDir, "api"), "route.ts");
+}
+
+/** Convert a page or route module path into its public URL route. */
 export function fileToRoutePath(appDir: string, file: string): string {
   const segments = relative(appDir, file).split(sep).slice(0, -1);
   if (!segments.length) return "/";
@@ -80,11 +96,13 @@ export function malalang(options: { appDir?: string } = {}): Plugin {
   let root = process.cwd();
   let appDir = resolve(root, options.appDir ?? "src/app");
   let routes: DiscoveredRoute[] = [];
+  let apiRoutes: DiscoveredApiRoute[] = [];
 
   async function refresh() {
-    const [pages, layouts] = await Promise.all([
+    const [pages, layouts, apiFiles] = await Promise.all([
       discoverPages(appDir),
-      discoverLayouts(appDir)
+      discoverLayouts(appDir),
+      discoverApiRoutes(appDir)
     ]);
 
     routes = sortRoutes(pages.map((file) => {
@@ -95,6 +113,15 @@ export function malalang(options: { appDir?: string } = {}): Plugin {
         id,
         importPath: `/${relative(root, file).split(sep).join("/")}`,
         layoutPaths: layoutsForPage(appDir, file, layouts)
+      };
+    }));
+
+    apiRoutes = sortRoutes(apiFiles.map((file) => {
+      const path = fileToRoutePath(appDir, file);
+      return {
+        path,
+        id: path.replaceAll("/", "-").replace(/^-/, ""),
+        importPath: `/${relative(root, file).split(sep).join("/")}`
       };
     }));
   }
@@ -108,38 +135,79 @@ export function malalang(options: { appDir?: string } = {}): Plugin {
     async buildStart() {
       await refresh();
     },
+    configureServer(server) {
+      let currentRoutes: ApiRouteDefinition[] | undefined;
+      let currentListener: RequestListener | undefined;
+
+      server.middlewares.use((request, response, next) => {
+        const pathname = (request.url ?? "/").split("?")[0] ?? "/";
+        if (pathname !== "/api" && !pathname.startsWith("/api/")) {
+          next();
+          return;
+        }
+
+        void server.ssrLoadModule(MALALANG_API_ROUTES_ID).then((module) => {
+          const nextRoutes = module.apiRoutes as ApiRouteDefinition[];
+          if (nextRoutes !== currentRoutes) {
+            currentRoutes = nextRoutes;
+            currentListener = createNodeRequestListener({ routes: nextRoutes });
+          }
+          currentListener?.(request, response);
+        }).catch((error: unknown) => next(error));
+      });
+    },
     resolveId(id) {
       if (id === MALALANG_ROUTES_ID) return RESOLVED_ROUTES_ID;
+      if (id === MALALANG_API_ROUTES_ID) return RESOLVED_API_ROUTES_ID;
     },
     async load(id) {
-      if (id !== RESOLVED_ROUTES_ID) return null;
-      await refresh();
+      if (id === RESOLVED_ROUTES_ID) {
+        await refresh();
+        const imports: string[] = [];
+        let importIndex = 0;
+        const entries = routes.map((route) => {
+          const pageName = `Route${importIndex++}`;
+          imports.push(`import ${pageName} from ${JSON.stringify(route.importPath)};`);
 
-      const imports: string[] = [];
-      let importIndex = 0;
-      const entries = routes.map((route) => {
-        const pageName = `Route${importIndex++}`;
-        imports.push(`import ${pageName} from ${JSON.stringify(route.importPath)};`);
+          const layoutNames = route.layoutPaths.map((layoutPath) => {
+            const name = `Layout${importIndex++}`;
+            const importPath = `/${relative(root, layoutPath).split(sep).join("/")}`;
+            imports.push(`import ${name} from ${JSON.stringify(importPath)};`);
+            return name;
+          });
 
-        const layoutNames = route.layoutPaths.map((layoutPath) => {
-          const name = `Layout${importIndex++}`;
-          const importPath = `/${relative(root, layoutPath).split(sep).join("/")}`;
-          imports.push(`import ${name} from ${JSON.stringify(importPath)};`);
-          return name;
+          return `{ path: ${JSON.stringify(route.path)}, id: ${JSON.stringify(route.id)}, component: ${pageName}, layouts: [${layoutNames.join(", ")}] }`;
         });
 
-        return `{ path: ${JSON.stringify(route.path)}, id: ${JSON.stringify(route.id)}, component: ${pageName}, layouts: [${layoutNames.join(", ")}] }`;
-      });
+        return `${imports.join("\n")}\nexport const routes = [${entries.join(",\n")}];`;
+      }
 
-      return `${imports.join("\n")}\nexport const routes = [${entries.join(",\n")}];`;
+      if (id === RESOLVED_API_ROUTES_ID) {
+        await refresh();
+        const imports = apiRoutes.map((route, index) =>
+          `import * as ApiRoute${index} from ${JSON.stringify(route.importPath)};`
+        );
+        const entries = apiRoutes.map((route, index) => {
+          const methods = API_METHODS.map((method) =>
+            `${method}: typeof ApiRoute${index}.${method} === "function" ? ApiRoute${index}.${method} : undefined`
+          ).join(", ");
+          return `{ path: ${JSON.stringify(route.path)}, id: ${JSON.stringify(route.id)}, methods: { ${methods} } }`;
+        });
+
+        return `${imports.join("\n")}\nexport const apiRoutes = [${entries.join(",\n")}];`;
+      }
+
+      return null;
     },
     async handleHotUpdate(context) {
-      const isRouteModule = context.file.endsWith("page.tsx") || context.file.endsWith("layout.tsx");
-      if (context.file.startsWith(appDir) && isRouteModule) {
-        await refresh();
-        const module = context.server.moduleGraph.getModuleById(RESOLVED_ROUTES_ID);
-        if (module) context.server.moduleGraph.invalidateModule(module);
-      }
+      const isPageOrLayout = context.file.endsWith("page.tsx") || context.file.endsWith("layout.tsx");
+      const isApiRoute = context.file.endsWith("route.ts") && context.file.startsWith(join(appDir, "api"));
+      if (!context.file.startsWith(appDir) || (!isPageOrLayout && !isApiRoute)) return;
+
+      await refresh();
+      const moduleId = isApiRoute ? RESOLVED_API_ROUTES_ID : RESOLVED_ROUTES_ID;
+      const module = context.server.moduleGraph.getModuleById(moduleId);
+      if (module) context.server.moduleGraph.invalidateModule(module);
     }
   };
 }
