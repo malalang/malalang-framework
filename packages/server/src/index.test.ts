@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import { createNodeServer, type ApiRouteDefinition } from "./index.js";
 
-let server: Server;
+let server: Server | undefined;
 let baseUrl = "";
 
 async function start(routes: ApiRouteDefinition[], bodyLimit?: number): Promise<void> {
