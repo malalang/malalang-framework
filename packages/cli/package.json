@@ -1,1 +1,26 @@
-{"name":"@malalang/cli","version":"0.1.0","type":"module","bin":{"malalang":"./dist/index.js"},"scripts":{"build":"tsup src/index.ts --format esm --dts --bundle --external vite","typecheck":"tsc -p tsconfig.json --noEmit","clean":"rm -rf dist"},"dependencies":{"@malalang/core":"workspace:*","@malalang/vite":"workspace:*","commander":"^13.1.0","jiti":"^2.4.2","vite":"^6.3.0"},"devDependencies":{"@types/node":"^22.15.0","tsup":"^8.4.0","typescript":"^5.8.3"}}
+{
+  "name": "@malalang/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "malalang": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --bundle --external vite",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@malalang/core": "workspace:*",
+    "@malalang/vite": "workspace:*",
+    "commander": "^13.1.0",
+    "jiti": "^2.4.2",
+    "vite": "^6.3.0",
+    "@malalang/server": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.3"
+  }
+}
