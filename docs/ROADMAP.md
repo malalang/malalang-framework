@@ -10,9 +10,10 @@
 - [ ] Install and validate the full workspace in CI
 
 ## Milestone 0.2 — Usable client framework
-- [ ] Browser navigation and route parameter delivery
-- [ ] Nested layouts and loading/error boundaries
-- [ ] Route discovery tests and HMR integration tests
+- [x] Browser navigation and route parameter delivery in the generated client runtime
+- [x] Nested layout discovery and composition
+- [x] Unit tests for route matching and filesystem discovery
+- [ ] Loading/error boundaries and HMR integration tests
 - [ ] Production build fixture tests
 
 ## Milestone 0.3 — Server foundation
