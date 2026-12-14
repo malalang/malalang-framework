@@ -1,8 +1,14 @@
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { join, relative, sep } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { discoverApiRoutes, discoverLayouts, discoverPages, fileToRoutePath, layoutsForPage } from "./index.js";
+import {
+  discoverApiRoutes,
+  discoverLayouts,
+  discoverPages,
+  fileToRoutePath,
+  layoutsForPage
+} from "./index.js";
 
 let root = "";
 
@@ -27,27 +33,43 @@ describe("fileToRoutePath", () => {
   it("maps catch-all folders to wildcard parameters", () => {
     expect(fileToRoutePath("/project/src/app", "/project/src/app/docs/[...parts]/page.tsx")).toBe("/docs/*parts");
   });
+
+  it("maps API route modules under the /api prefix", () => {
+    expect(fileToRoutePath("/project/src/app", "/project/src/app/api/users/[id]/route.ts")).toBe("/api/users/:id");
+  });
 });
 
 describe("file discovery", () => {
   it("recursively discovers and sorts page.tsx files only", async () => {
     root = await mkdtemp(join(tmpdir(), "malalang-vite-"));
     await mkdir(join(root, "blog", "[slug]"), { recursive: true });
-    await mkdir(join(root, "about"), { recursive: true });\n    await mkdir(join(root, "api", "users", "[id]"), { recursive: true });
+    await mkdir(join(root, "about"), { recursive: true });
     await writeFile(join(root, "page.tsx"), "export default function Home() {}");
     await writeFile(join(root, "blog", "[slug]", "page.tsx"), "export default function Post() {}");
     await writeFile(join(root, "about", "page.tsx"), "export default function About() {}");
-    await writeFile(join(root, "not-a-page.tsx"), "export {}");\n    await writeFile(join(root, "api", "users", "[id]", "route.ts"), "export function GET() {}");
+    await writeFile(join(root, "not-a-page.tsx"), "export {}");
 
     const pages = await discoverPages(root);
-    expect(pages.map((file) => relative(root, file).replaceAll("\\", "/"))).toEqual([
+    expect(pages.map((file) => relative(root, file).split(sep).join("/"))).toEqual([
       "about/page.tsx",
       "blog/[slug]/page.tsx",
       "page.tsx"
     ]);
   });
 
-  it("discovers API route files separately from page files", async () => {\n    root = await mkdtemp(join(tmpdir(), "malalang-api-routes-"));\n    await mkdir(join(root, "api", "users", "[id]"), { recursive: true });\n    await writeFile(join(root, "api", "users", "[id]", "route.ts"), "export function GET() {}");\n    await writeFile(join(root, "api", "users", "page.tsx"), "export default function Users() {}");\n\n    const routes = await discoverApiRoutes(root);\n    expect(routes.map((file) => relative(root, file).replaceAll("\\\\", "/"))).toEqual([\n      "api/users/[id]/route.ts"\n    ]);\n  });\n\n  it("discovers nested layouts and applies them from root to leaf", async () => {
+  it("discovers API route files separately from page files", async () => {
+    root = await mkdtemp(join(tmpdir(), "malalang-api-routes-"));
+    await mkdir(join(root, "api", "users", "[id]"), { recursive: true });
+    await writeFile(join(root, "api", "users", "[id]", "route.ts"), "export function GET() {}");
+    await writeFile(join(root, "api", "users", "page.tsx"), "export default function Users() {}");
+
+    const routes = await discoverApiRoutes(root);
+    expect(routes.map((file) => relative(root, file).split(sep).join("/"))).toEqual([
+      "api/users/[id]/route.ts"
+    ]);
+  });
+
+  it("discovers nested layouts and applies them from root to leaf", async () => {
     root = await mkdtemp(join(tmpdir(), "malalang-layouts-"));
     await mkdir(join(root, "dashboard", "settings"), { recursive: true });
     const rootLayout = join(root, "layout.tsx");
@@ -64,6 +86,7 @@ describe("file discovery", () => {
   it("returns empty arrays for missing app directories", async () => {
     const missing = join(tmpdir(), "malalang-directory-that-does-not-exist");
     expect(await discoverPages(missing)).toEqual([]);
-    expect(await discoverLayouts(missing)).toEqual([]);\n    expect(await discoverApiRoutes(missing)).toEqual([]);
+    expect(await discoverLayouts(missing)).toEqual([]);
+    expect(await discoverApiRoutes(missing)).toEqual([]);
   });
 });
