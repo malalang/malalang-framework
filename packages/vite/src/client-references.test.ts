@@ -18,7 +18,7 @@ describe("client reference build pipeline", () => {
     root = await mkdtemp(join(tmpdir(), "malalang-client-references-"));
     await mkdir(join(root, "src", "app"), { recursive: true });
     await writeFile(join(root, "index.html"), '<html><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>');
-    await writeFile(join(root, "src", "main.tsx"), 'import { hydrateRoot } from "react-dom/client"; import { routes } from "virtual:malalang-routes"; void routes; hydrateRoot(document.getElementById("root")!, null);');
+    await writeFile(join(root, "src", "main.tsx"), 'import { hydrateRoot } from "react-dom/client"; import { routes } from "virtual:malalang-routes"; console.log(routes); hydrateRoot(document.getElementById("root")!, null);');
     await writeFile(join(root, "src", "app", "page.tsx"), 'import Counter from "./Counter"; export default function Page() { return <Counter />; }');
     await writeFile(join(root, "src", "app", "Counter.tsx"), '"use client"; export default function Counter() { return <button>Count</button>; }');
 
