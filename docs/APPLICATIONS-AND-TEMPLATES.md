@@ -37,7 +37,7 @@ Only applications that the product needs should exist. The initial project inclu
 | Template | A reusable starter blueprint used to create an application | `nextjs-landing-page` |
 | Package | Shared library/configuration imported by apps | `packages/contracts` |
 
-Templates belong to the framework's template catalog/distribution, not in the generated project's runtime app tree. Selecting a template creates a real app directory, such as `apps/landingPage`.
+Templates belong to the framework CLI's bundled catalog at `packages/platform-cli/templates/`, not in the generated project's runtime app tree. Selecting a template creates a real app directory, such as `apps/landingPage`.
 
 ## Application boundaries
 
@@ -58,18 +58,23 @@ The product's SQL migrations, generated database types, RLS policies and storage
 
 ## CLI commands
 
-The target application-management interface is:
+The initial application-management CLI is available in the migration branch through `pnpm malalang`. It currently supports the commands below and includes the `nextjs-landing-page` starter. The CLI source is `packages/platform-cli`; templates ship inside that package so the catalog is available when the CLI is distributed. The `MalalangConfigSchema` and `defineConfig` helper are exported from `@malalang/platform-cli/config`. Applications are discovered from `apps/*`; adding or removing an app does not rewrite root configuration.
+
+The application-management interface is:
 
 ```bash
 pnpm malalang app add landingPage
 pnpm malalang app add storefront --template nextjs-storefront
 pnpm malalang app list
 pnpm malalang app remove landingPage
+pnpm malalang app remove landingPage --yes
 pnpm malalang template list
 pnpm malalang template info nextjs-storefront
 ```
 
 ### `app add`
+
+Implemented for the bundled Next.js landing-page template. It validates the name and template, refuses an existing destination, copies the starter files, substitutes the app/package names, and rolls back the newly created app directory if substitution fails. The existing pnpm `apps/*` workspace glob discovers the new app automatically.
 
 1. Validate the app name and ensure `apps/<name>` does not exist.
 2. Resolve the selected template and check its Malalang/Next.js compatibility.
@@ -83,15 +88,15 @@ The operation must be safe to rerun: an existing app is never silently replaced.
 
 ### `app list`
 
-Discover app workspaces from the filesystem and workspace configuration. Show each app's name, path, template (when known) and available package scripts. Do not rely solely on a potentially stale registry.
+Implemented. Discover app workspaces from the filesystem and workspace configuration. Show each app's name, path, template (when known) and available package scripts. Do not rely solely on a potentially stale registry.
 
 ### `app remove`
 
-Require explicit confirmation for destructive removal. Never remove shared packages, Supabase migrations, environment files or another app as a side effect. Update app metadata only after the target app is removed successfully.
+Implemented with an interactive confirmation; pass `--yes` (or `-y`) for non-interactive removal. Require explicit confirmation for destructive removal. Never remove shared packages, Supabase migrations, environment files or another app as a side effect. Update app metadata only after the target app is removed successfully.
 
 ### Template metadata
 
-Each template must declare at least:
+The initial `nextjs-landing-page` template is bundled with the CLI. Each template must declare at least:
 - A stable template identifier and version.
 - A human-readable name and purpose.
 - Supported framework/runtime versions.
@@ -112,10 +117,10 @@ pnpm --filter @product/landing-page build
 
 Root convenience scripts may remain for the standard `client` and `admin` apps.
 
-## Implementation order
+## Implementation status and next steps
 
-1. Finalize and validate `malalang.config.ts` application/template metadata schema.
-2. Create a Next.js application template catalog with client/admin baseline and optional landing-page template.
-3. Implement app/template CLI commands in the Next.js platform CLI (not the historical Vite runtime CLI).
-4. Add unit tests for name validation, template resolution, conflict detection, safe copying and workspace updates.
-5. Generate a sample project, add `landingPage`, and verify all three apps can be independently built and deployed.
+1. **Implemented:** a separate `@malalang/platform-cli` package, avoiding the historical Vite runtime CLI.
+2. **Implemented:** `pnpm malalang app add`, `app list`, `app remove`, `template list` and `template info`.
+3. **Implemented:** a bundled, versioned `nextjs-landing-page` template and Zod config schema/`defineConfig` export.
+4. **Outstanding:** automated unit tests for name validation, template resolution, conflict detection, safe copying and workspace discovery.
+5. **Outstanding:** run the CLI in a generated sample project, add `landingPage`, install dependencies, and verify `client`, `admin` and `landingPage` independently typecheck and build.
