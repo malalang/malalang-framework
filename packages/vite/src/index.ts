@@ -97,6 +97,38 @@ export function createClientReferenceManifest(
   return { version: 1, modules, chunks };
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+/** Validate the versioned browser-to-server client reference manifest at runtime. */
+export function assertClientReferenceManifest(value: unknown): asserts value is ClientReferenceManifest {
+  if (!isRecord(value) || value.version !== 1 || !isRecord(value.modules) || !isRecord(value.chunks)) {
+    throw new TypeError("Invalid Malalang client reference manifest: expected version 1 with modules and chunks maps.");
+  }
+
+  for (const [id, module] of Object.entries(value.modules)) {
+    if (!isRecord(module) || module.id !== id ||
+        typeof module.name !== "string" || typeof module.file !== "string" ||
+        !isStringArray(module.exports) || !isStringArray(module.chunks) ||
+        !isStringArray(module.css) || !isStringArray(module.assets)) {
+      throw new TypeError(`Invalid client reference entry for "${id}".`);
+    }
+  }
+
+  for (const [file, chunk] of Object.entries(value.chunks)) {
+    if (!isRecord(chunk) || !isStringArray(chunk.imports) ||
+        !isStringArray(chunk.dynamicImports) || !isStringArray(chunk.css) ||
+        !isStringArray(chunk.assets) || file.length === 0) {
+      throw new TypeError(`Invalid client chunk entry for "${file}".`);
+    }
+  }
+}
+
 export interface DiscoveredApiRoute {
   path: string;
   id: string;
