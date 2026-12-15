@@ -19,24 +19,20 @@ This repository is one pnpm/Turborepo monorepo. It contains independently deploy
 ```text
 malalang/
 ├── apps/
-│   ├── client/                 # Public/customer Next.js application
-│   └── admin/                  # Admin Next.js application
+│   ├── client/
+│   └── admin/
 ├── packages/
-│   ├── contracts/              # Zod schemas, inferred types, ActionResult, env
-│   ├── supabase/               # Database clients, generated types, Queries, Mutations, auth/session
-│   ├── shared/                 # Small framework-agnostic shared utilities (only when justified)
-│   ├── ai/                     # Shared AI integrations (only when required)
+│   ├── contracts/
+│   ├── supabase/
+│   │   ├── src/
+│   │   └── supabase/
+│   │       ├── migrations/
+│   │       └── tests/
 │   └── config/
-│       ├── biome/              # Canonical formatter/linter configuration
-│       ├── next/               # Shared Next.js configuration helpers
-│       ├── tailwind/           # Shared Tailwind tokens/configuration
-│       └── typescript/         # Strict shared TypeScript configurations
 ├── docs/
-├── scripts/
 ├── package.json
 ├── pnpm-workspace.yaml
 ├── pnpm-lock.yaml
-├── turbo.json
 └── biome.json
 ```
 
@@ -56,13 +52,13 @@ Not every optional package must exist immediately. Create packages only when the
 - `packages/contracts` owns Zod schemas, inferred payload types, action result contracts and environment validation. Apps must not duplicate these schemas.
 - `packages/supabase` is the only application database access layer for a Supabase-backed deployment. It owns browser-safe and server-only clients, session/auth helpers, generated database types, read-only `Queries/*`, and write-only `Mutations/*`.
 - `packages/config/*` owns shared tooling configuration, not app branding or app-specific runtime behavior.
-- `packages/shared` and `packages/ai` are optional. Do not move app-specific logic into them merely to increase reuse.
+- Optional shared and AI packages should be created only when there is a real consumer and clear ownership boundary.
 
 ## 3. Dependency and workspace policy
 
-- pnpm workspaces define `apps/*` and `packages/*`.
+- pnpm workspaces define `apps/*` and the active `packages/*`.
 - Turborepo orchestrates build, typecheck, lint, format and tests.
-- Shared dependency versions are managed through the pnpm `catalog:` in `pnpm-workspace.yaml`; do not scatter version drift across package manifests.
+- Shared dependency versions are managed through the pnpm `catalog:` in `pnpm-workspace.yaml`.
 - Next.js apps declare Next.js and React dependencies explicitly and use a compatible, pinned dependency set.
 - Every internal package has a clear package name and explicit `package.json` export allowlist.
 - Do not create barrel `index.ts` files solely to re-export modules. Do not use wildcard package exports.
@@ -73,44 +69,49 @@ Not every optional package must exist immediately. Create packages only when the
 
 - Database reads live in `packages/supabase/src/Queries/*`; database writes live in `packages/supabase/src/Mutations/*`.
 - App-specific Server Actions and Route Handlers are thin orchestration/transport boundaries. They validate inputs using contracts and call the centralized database package.
-- Every privileged write must perform its authorization guard before the database write. Admin mutations use the blueprint's `requireAdminUser()` pattern.
+- Every privileged write must perform its authorization guard before the database write. Admin mutations use `requireAdminUser()`.
+- User-owned self-service writes use `requireAuthenticatedUser()`, derive identity from the verified Auth user, and rely on RLS as a second boundary.
 - Read authorization is enforced by database Row Level Security (RLS), not by assuming that a hidden UI control is secure.
 - Storage uploads are writes and are handled server-side after authorization and byte/content validation.
 - Generated database types have one source of truth in the provider package. Never hand-write or duplicate generated table types.
-- Environment schemas live only in `packages/contracts/src/env.ts`. Invalid required configuration fails loudly at startup or first use; never cast raw environment values into a typed object.
-- Application code, props, API payloads and contracts use camelCase. Keep snake_case at SQL/generated/external boundaries and convert there.
+- Environment schemas live only in `packages/contracts/src/env.ts`. Invalid required configuration fails loudly at startup or first use.
+- Application code, props, API payloads and contracts use camelCase. Keep snake_case at SQL/generated/external boundaries.
 - Server Actions return the shared discriminated `ActionResult<T>` contract. Validate all untrusted form, query, route and API inputs with Zod.
 
-## 5. Deployment model
+## 5. Supabase migration and test conventions
+
+- Versioned SQL migrations live in `packages/supabase/supabase/migrations/`. Supabase CLI applies these files during `db reset` and `db push`.
+- Database tests live in `packages/supabase/supabase/tests/database/` and run with `supabase test db`.
+- Declarative schema files and versioned migrations are different workflows. Do not place migration SQL only in `db.migrations.schema_paths`; that setting does not replace the migration directory used by `db reset`.
+- Generated database types are produced from the applied local schema and committed only after successful generation.
+
+## 6. Deployment model
 
 - Deploy `apps/client` and `apps/admin` as separate Vercel projects with their respective root directories.
 - Each project gets only the environment variables it needs; secrets are server-only.
 - Shared packages are built from the same repository and lockfile.
 - Database schema and generated types are managed centrally in `packages/supabase`.
-- A change is not considered verified merely because code was committed. Require install, lint, typecheck, tests, production builds and deployment/runtime checks appropriate to the change.
+- Require install, lint, typecheck, tests, production builds and deployment/runtime checks appropriate to each change.
 
-## 6. What happens to the existing framework work?
+## 7. Historical custom runtime
 
-The existing custom renderer, route engine and RSC compatibility spike are no longer on the critical path. Preserve them as historical research until their useful lessons are extracted; do not expand them into a competing production runtime.
+The existing custom renderer, route engine and RSC compatibility spike are no longer on the critical path. Preserve them as historical research until useful lessons are extracted; do not expand them into a competing production runtime.
 
-The existing pnpm/Turborepo repository foundation is reusable. We will evolve its root workspace, scripts and CI, then introduce the two Next.js applications and shared packages in small validated steps.
+## 8. Implementation sequence
 
-## 7. Implementation sequence
-
-1. **Monorepo governance:** update the product objective, workspace boundaries, package naming, pnpm catalogs, Turbo tasks, Biome and strict TypeScript configuration.
-2. **Application shells:** initial `apps/client` and `apps/admin` Next.js App Router shells are present; independent production builds still need CI validation.
-3. **Contracts package:** Zod login validation, the `ok`-discriminated `ActionResult`, and centralized environment schemas are present.
-4. **Database package:** Supabase browser/server clients, Next.js proxy session refresh, auth guard, local CLI configuration, canonical SQL directory, and the initial `is_admin()` predicate are scaffolded. Domain Queries, guarded Mutations, generated database types, and table-specific RLS policies wait for the product schema.
-5. **Authorization:** the initial admin sign-in flow and server-side `app_metadata.role === "admin"` guard are scaffolded. Administrator provisioning, RLS integration tests, and guards on each future mutation remain required.
-6. **Shared operational services:** add storage, revalidation, audit logging and AI only as explicit, tested modules.
-7. **Production hardening:** CI, independent Vercel project configuration, environment audits, integration tests and deployment verification.
+1. Monorepo governance: workspace boundaries, catalogs, Turbo, Biome and strict TypeScript.
+2. App shells: independent client/admin Next.js production builds.
+3. Contracts: Zod validation, `ActionResult`, centralized environment schemas.
+4. Database: Supabase clients, auth guards, versioned migrations, generated types, Queries, Mutations and RLS tests.
+5. Operational services: storage, revalidation, cache definitions and audit logging only as explicit, tested modules.
+6. Production hardening: CI, independent Vercel projects, environment audits and runtime verification.
 
 Do not combine all stages into one large migration. Each stage must leave the repository installable and type-safe.
 
-## 8. Definition of done for the monorepo foundation
+## 9. Definition of done
 
-- pnpm recognizes both apps and all workspace packages from the root.
-- Turbo can target each app/package and respects dependency order.
+- pnpm recognizes both apps and all active workspace packages from the root.
+- Turbo respects dependency order.
 - Dependency versions are catalog-managed.
 - Biome and strict TypeScript configuration are centralized.
 - Both Next.js applications build independently.
@@ -120,9 +121,9 @@ Do not combine all stages into one large migration. Each stage must leave the re
 - No privileged mutation can execute without server-side authorization.
 - CI installs from the committed lockfile and runs lint, typecheck, tests and builds.
 
-## 9. Non-goals
+## 10. Non-goals
 
-- Reimplementing React rendering, the App Router, RSC/Flight, navigation or the Next.js compiler.
+- Reimplementing React rendering, App Router, RSC/Flight, navigation or the Next.js compiler.
 - Building a custom bundler or deployment runtime.
-- Creating a generic UI component package before there is a proven cross-app requirement.
+- Creating a generic UI package before there is a proven cross-app requirement.
 - Premature microservices or a separate repository per application.
