@@ -189,7 +189,7 @@ The client/server build pipeline now has an explicit browser-reference metadata 
 
 - The browser build identifies modules marked with `"use client"` and maps each emitted module to its owning JavaScript chunk.
 - Each module record includes its exported names, static chunk dependency chain, associated CSS, and emitted assets.
-- The client build emits `malalang-client-references.json` as a versioned manifest. The server virtual entry imports and exports that same manifest, and `malalang start` verifies its schema before starting the production server.
+- The client build emits `malalang-client-references.json` as a versioned, deterministic manifest. The server virtual entry imports and exports that same manifest, and the CLI validates its schema both when reading the browser build output and when starting the production server.
 - The CLI reads that manifest between the browser and server builds and injects it into the server build's virtual application entry as `clientReferences`.
 - Unit tests cover chunk mapping, export names, CSS/assets, and missing client output.
 
