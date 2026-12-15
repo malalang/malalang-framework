@@ -1,19 +1,20 @@
 # @malalang/supabase
 
-Reusable Supabase integration for the Malalang platform and applications generated with Malalang. This package contains client factories and security conventions; it does not make independently generated products share a Supabase project.
+Reusable Supabase integration for the Malalang platform and applications generated with Malalang. This package supplies client factories and security conventions. Each application connects to exactly one Supabase project for its business database, Supabase Auth and Storage.
 
-## Supabase project ownership
+## Project ownership
 
-There are two distinct ownership scopes:
+1. The Malalang platform applications use the platform's own Supabase project.
+2. Each generated product uses its own Supabase project by default.
+3. Within one application, business data and authentication use the same Supabase project. Do not provision a separate Supabase project just for Auth.
+4. The package is reusable integration code, not a shared hosted database. It reads configuration from the consuming app's environment and never hardcodes hosted credentials.
+5. Application SQL migrations, generated types, RLS policies, Auth provider settings and Storage buckets are owned by that application.
 
-1. **Malalang platform project:** the Supabase project configured for this repository's own platform applications and platform-owned data. The migrations and generated types currently in this repository describe this platform project.
-2. **Generated product projects:** every product created with Malalang must configure its own Supabase project, credentials, migrations, database types, Auth settings, Storage buckets and RLS policies. Product projects must not inherit or connect to the Malalang platform project's database by default.
-
-The framework package is reusable code. Environment values are supplied by the application process that imports it. Never hardcode a Supabase URL or key into this package, and never copy platform credentials into a generated product.
+See [ADR 0004](../../docs/decisions/0004-supabase-project-ownership.md) and [ADR 0005](../../docs/decisions/0005-sql-first-database-and-auth.md).
 
 ## Environment contract
 
-Each independently deployed application that uses Supabase configures its own values:
+Each app configures its own project's values:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=
@@ -21,52 +22,55 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 SUPABASE_SECRET_KEY=
 ```
 
-- The URL and publishable key are public configuration and may be used by browser-safe clients.
-- `SUPABASE_SECRET_KEY` is server-only. It must never use a `NEXT_PUBLIC_` prefix, enter browser bundles, or be returned to clients.
-- The regular browser and cookie-backed server clients use the publishable key and the current user's session.
-- The elevated admin client is exposed separately from `@malalang/supabase/admin`; use it only for trusted server operations that genuinely require elevated privileges. It bypasses normal RLS protections and must never be used for ordinary user-scoped reads or writes.
-- A product may omit the secret key when it does not need elevated server operations. The admin-client factory fails closed if the key is absent.
+- URL and publishable key are public configuration.
+- `SUPABASE_SECRET_KEY` is server-only, must never use a `NEXT_PUBLIC_` prefix, and is optional unless trusted elevated operations are needed.
+- Normal business queries and mutations use the cookie-backed, user-scoped client and RLS.
+- The elevated client bypasses RLS and is reserved for explicit trusted server-side operations. Never use it for ordinary user-scoped business logic.
+
+## Built-in authentication
+
+Malalang authentication is built on the same Supabase project as the application's business database. The framework provides reusable client/session primitives and will provide default sign-in, sign-up, sign-out, email confirmation, password reset/update, route protection and authorization helpers.
+
+The default auth UI and flows are customizable: applications can replace pages/components and customize branding, form validation, copy, redirects and provider configuration while reusing secure session and server-side authorization primitives. Authentication confirms identity; authorization is enforced server-side and by RLS. Never trust client-editable `user_metadata` for privileged roles.
 
 ## Public package entry points
 
-- `@malalang/supabase/client` — browser client, only for interactions that genuinely require browser-authenticated reads.
-- `@malalang/supabase/server` — cookie-backed server client for Server Components, Server Actions, and route handlers.
-- `@malalang/supabase/session` — Next.js proxy helper. It refreshes the `sb-*` session cookies and returns both the Supabase client and response.
-- `@malalang/supabase/auth` — server-only `requireAuthenticatedUser()` and `requireAdminUser()` guards.
-- `@malalang/supabase/admin` — server-only elevated client factory; never use in browser code.
-- `@malalang/supabase/supabaseType` — the single generated database type definition for the database schema owned by the consuming application/repository.
+- `@malalang/supabase/client` — browser client for interactions that genuinely require browser-authenticated access.
+- `@malalang/supabase/server` — cookie-backed server client for Server Components, Server Actions and route handlers.
+- `@malalang/supabase/session` — Next.js proxy helper that refreshes session cookies.
+- `@malalang/supabase/auth` — server-only authenticated-user and admin guards.
+- `@malalang/supabase/admin` — server-only elevated client factory.
+- `@malalang/supabase/supabaseType` — generated database types for the schema owned by this repository.
 
-## Data access rules
+## SQL-first database workflow
 
-- Reusable reads belong in `src/Queries/*`. They remain read-only and rely on PostgreSQL Row Level Security; do not call `requireAdminUser()` from a query.
-- Reusable writes belong in `src/Mutations/*`.
-- Every privileged/admin mutation must call `requireAdminUser()` before writing.
-- User-owned self-service writes must call `requireAuthenticatedUser()`, derive the affected identity from the verified Auth user, and rely on RLS as a second boundary. Never accept a client-supplied user ID for a self-service write.
-- Server Actions validate with Zod contracts and return `ActionResult<T>`.
-- Route revalidation stays in the calling application, not in this package.
-- Storage uploads are writes and must be handled server-side after authorization and byte validation.
+SQL migrations are the source of truth. Developers can add and customize tables, columns, constraints, relationships, indexes, views, functions, triggers, grants and RLS policies in versioned SQL files.
 
-## Administrator role
+The planned Malalang CLI workflow is:
 
-The server guard checks the server-managed Supabase `app_metadata.role === "admin"` claim. It never trusts user-editable `user_metadata`. Migration `supabase/migrations/20261215000000_admin_role.sql` defines the matching `public.is_admin()` predicate for RLS policies.
+```bash
+pnpm malalang db create customers
+pnpm malalang db reset
+pnpm malalang db types
+pnpm malalang db generate customers
+pnpm malalang db test
+```
 
-Provision the first administrator through a trusted Supabase administrative process; never allow a browser client to set its own `app_metadata`.
+The create command will scaffold an editable SQL migration and editable Query/Mutation starter modules. Schema-dependent typing/generation runs after applying the migration locally and generating database types. The CLI must never overwrite developer-authored files. New tables enable RLS and receive no permissive policies by default.
 
-## Platform shared profiles
+Queries are read-only. Mutations perform writes. Both use generated database types and the authenticated application's scoped client by default. RLS is the database security boundary.
 
-The platform migration `supabase/migrations/20261215000001_shared_profiles.sql` establishes the platform's `public.profiles` identity table. It is not automatically installed into a generated product database.
+## GitLab to Supabase
 
-- Auth users receive a profile automatically; existing users are backfilled.
-- Users can read their own profile and update only their own `display_name`.
-- Administrators can read all profiles through RLS.
-- Clients cannot create/delete profiles or alter identity keys, timestamps, or administrator roles.
-- Role assignments remain exclusively in trusted Auth `app_metadata`.
+The intended GitLab merge-request pipeline validates SQL and code against an isolated local Supabase stack, applies migrations to a clean database, runs pgTAP tests and checks generated types. It must not receive production secrets.
 
-The matching input contract is exported from `@malalang/contracts/profile`.
+A separate protected production-branch job uses protected GitLab CI variables to deploy committed migrations to that application's Supabase project using Supabase CLI. Production migrations never run for arbitrary branches or untrusted merge requests.
 
-## Local platform database, tests and generated types
+## Current platform database
 
-Run from the repository root to manage the Malalang platform project's local database:
+The SQL under `supabase/migrations/` and `src/supabaseType.ts` belongs to the Malalang platform project only. Generated products own separate migration histories and generated types. The current database type file remains a placeholder until migrations are applied and type generation is run.
+
+From the repository root:
 
 ```bash
 pnpm db:start
@@ -75,4 +79,4 @@ pnpm db:test
 pnpm gen:types
 ```
 
-Versioned platform schema changes belong in `packages/supabase/supabase/migrations/`. Generated platform types belong only in `src/supabaseType.ts`. Each generated product must have its own migration directory and type-generation target; do not reuse this platform migration history or generated schema types for a product.
+These commands require Docker and a working local Supabase CLI environment. The future CLI will provide the equivalent workflow inside each generated product.
