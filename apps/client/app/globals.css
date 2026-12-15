@@ -183,3 +183,15 @@ h1 {
     transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
   }
 }
+
+
+.form-notice {
+  margin: 0 0 1rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid hsl(var(--primary) / 0.25);
+  border-radius: var(--radius-sm);
+  color: hsl(var(--primary-hover));
+  background: hsl(var(--primary) / 0.08);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
