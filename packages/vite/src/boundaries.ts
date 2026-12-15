@@ -1,6 +1,31 @@
 export type ModuleBoundary = "client" | "server" | "shared";
 
-const directivePattern = /^(?:\uFEFF)?\s*(?:(?:\/\*[\s\S]*?\*\/|\/\/[^\n]*(?:\n|$))\s*)*(?:(["'])use (client|server)\1\s*;?)/;
+function readDirectivePrologue(source: string): string[] {
+  let remaining = source.replace(/^\uFEFF/, "");
+  const directives: string[] = [];
+
+  while (remaining.length) {
+    remaining = remaining.trimStart();
+    if (remaining.startsWith("//")) {
+      const newline = remaining.indexOf("\n");
+      remaining = newline < 0 ? "" : remaining.slice(newline + 1);
+      continue;
+    }
+    if (remaining.startsWith("/*")) {
+      const end = remaining.indexOf("*/", 2);
+      if (end < 0) return directives;
+      remaining = remaining.slice(end + 2);
+      continue;
+    }
+
+    const directive = /^(["'])([^"'\n]+)\1\s*;?/.exec(remaining);
+    if (!directive) break;
+    directives.push(directive[2] ?? "");
+    remaining = remaining.slice(directive[0].length);
+  }
+
+  return directives;
+}
 
 const serverOnlyPackages = new Set(["server-only", "@malalang/server"]);
 const nodeBuiltins = new Set([
@@ -13,9 +38,9 @@ const nodeBuiltins = new Set([
 ]);
 
 export function getModuleBoundary(source: string): ModuleBoundary {
-  const match = directivePattern.exec(source);
-  if (match?.[2] === "client") return "client";
-  if (match?.[2] === "server") return "server";
+  const directives = readDirectivePrologue(source);
+  if (directives.includes("use client")) return "client";
+  if (directives.includes("use server")) return "server";
   return "shared";
 }
 
@@ -43,8 +68,9 @@ function isNodeBuiltin(specifier: string): boolean {
 
 /** Return actionable violations for a module marked with a framework boundary directive. */
 export function getModuleBoundaryViolations(source: string): string[] {
-  const hasClientDirective = getModuleBoundary(source) === "client";
-  const hasServerDirective = /^\s*(?:(?:\/\*[\s\S]*?\*\/|\/\/[^\n]*\n)\s*)*(["'])use server\1\s*;?/m.test(source);
+  const directives = readDirectivePrologue(source);
+  const hasClientDirective = directives.includes("use client");
+  const hasServerDirective = directives.includes("use server");
   const violations: string[] = [];
 
   if (hasClientDirective && hasServerDirective) {
