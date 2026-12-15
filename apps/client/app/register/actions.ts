@@ -21,7 +21,11 @@ export async function registerAction(
     return failure(
       "VALIDATION_ERROR",
       "Check the information entered and try again.",
-      parsed.error.flatten().fieldErrors,
+      parsed.error.issues.reduce<Record<string, string[]>>((errors, issue) => {
+        const field = issue.path.join(".");
+        (errors[field] ??= []).push(issue.message);
+        return errors;
+      }, {}),
     );
   }
 
