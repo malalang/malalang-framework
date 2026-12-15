@@ -55,7 +55,7 @@ Record the command results with the change or pull request. A Vercel deployment/
 
 ## Supabase setup
 
-Copy the relevant `.env.example` file to `.env.local` in each app and provide the Supabase project URL and publishable key.
+Copy the relevant `.env.example` file to `.env.local` in each app. Configure the Supabase project URL and publishable key. The client app also needs `NEXT_PUBLIC_APP_URL` set to its canonical origin (for example `http://localhost:3000` locally and the client production URL in production); Supabase email confirmation redirects to `/auth/callback`. Add that callback URL to the Supabase Auth redirect allowlist.
 
 The administrator sign-in page uses Supabase email/password authentication. Administrator access requires a trusted server-managed `app_metadata.role` claim set to `admin`; client-editable `user_metadata` is never used for authorization.
 
@@ -80,4 +80,4 @@ The implementation follows the `malalang/architecture` standards repository. See
 
 ## Migration status
 
-The Next.js workspace, client/admin shells, shared contracts, Supabase SSR clients, proxy session refresh, administrator sign-in foundation, admin-role predicate, and initial shared-profile RLS policies are in place on the migration branch. Versioned migrations and database security tests have been added but still require execution against local Supabase. Product-domain schema, generated database types, committed lockfile, and verified production builds remain outstanding. Existing custom runtime code is not the active application framework.
+The migration branch now includes client registration/sign-in, an email-confirmation callback, a protected account page, an admin login flow, a protected admin workspace route group, initial admin UI primitives, and semantic design tokens. Supabase migrations and behavioral RLS tests are committed but still require execution against local Supabase. Typed Queries/Mutations, generated database types, a committed lockfile, the remaining account/admin modules, and verified production builds remain outstanding. Existing custom runtime code is not the active application framework.
