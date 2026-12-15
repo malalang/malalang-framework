@@ -13,6 +13,7 @@ catalog:
   "next": "16.5.1"
   "react": "^19.2.0"
   "react-dom": "^19.2.0"
+  "server-only": "^0.0.1"
   "supabase": "3.6.0"
   "typescript": "^5.9.3"
   "turbo": "^2.5.0"
