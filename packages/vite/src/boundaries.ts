@@ -34,7 +34,7 @@ const nodeBuiltins = new Set([
   "fs", "http", "http2", "https", "inspector", "module", "net", "os",
   "path", "perf_hooks", "process", "punycode", "querystring", "readline",
   "repl", "stream", "string_decoder", "sys", "timers", "tls", "trace_events",
-  "tty", "url", "util", "v8", "vm", "wasi", "worker_threads", "zlib"
+  "test", "tty", "url", "util", "v8", "vm", "wasi", "worker_threads", "zlib"
 ]);
 
 export function getModuleBoundary(source: string): ModuleBoundary {
@@ -62,7 +62,7 @@ function importedSpecifiers(source: string): string[] {
 }
 
 function isNodeBuiltin(specifier: string): boolean {
-  const name = specifier.startsWith("node:") ? specifier.slice(5) : specifier;
+  const name = (specifier.startsWith("node:") ? specifier.slice(5) : specifier).split("/")[0] ?? "";
   return nodeBuiltins.has(name);
 }
 
@@ -81,7 +81,7 @@ export function getModuleBoundaryViolations(source: string): string[] {
     for (const specifier of importedSpecifiers(source)) {
       if (isNodeBuiltin(specifier)) {
         violations.push(`Client modules cannot import Node.js builtin "${specifier}".`);
-      } else if (serverOnlyPackages.has(specifier)) {
+      } else if (serverOnlyPackages.has(specifier) || [...serverOnlyPackages].some((name) => specifier.startsWith(`${name}/`))) {
         violations.push(`Client modules cannot import server-only module "${specifier}".`);
       }
     }
