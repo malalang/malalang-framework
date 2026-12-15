@@ -74,7 +74,7 @@ Not every optional package must exist immediately. Create packages only when the
 - Read authorization is enforced by database Row Level Security (RLS), not by assuming that a hidden UI control is secure.
 - Storage uploads are writes and are handled server-side after authorization and byte/content validation.
 - Generated database types have one source of truth in the provider package. Never hand-write or duplicate generated table types.
-- Environment schemas live only in `packages/contracts/src/env.ts`. Invalid required configuration fails loudly at startup or first use.
+- Server environment validation lives in `packages/contracts/src/env.ts`; browser-safe public configuration lives in `packages/contracts/src/public-env.ts`. Keep secrets out of browser exports and fail loudly when required configuration is missing.
 - Application code, props, API payloads and contracts use camelCase. Keep snake_case at SQL/generated/external boundaries.
 - Server Actions return the shared discriminated `ActionResult<T>` contract. Validate all untrusted form, query, route and API inputs with Zod.
 
