@@ -28,10 +28,11 @@ The SSR foundation has been extended on `feat/react-ssr-foundation`:
 - React's Node streaming renderer is exposed as `renderPageToPipeableStream`.
 - The production HTML server now streams the rendered application shell into the document instead of buffering the complete page with `renderToString`.
 - The Vite integration validates application modules marked with `"use client"` and rejects direct imports of Node.js builtins, `server-only`, and `@malalang/server` (including subpaths).
+- Production builds walk static and dynamic dependencies reachable from each client boundary and reject transitive Node.js builtin and server-only package dependencies, including re-export chains.
 - The unsupported `"use server"` directive is rejected with an explicit message rather than silently implying Server Actions support.
 - Boundary parsing and streaming behavior have dedicated unit tests.
 
-These checks establish an initial direct-import boundary contract; they are not a complete compiler-enforced transitive server/client graph. Transitive dependency analysis and client/server build graph separation are still required. The framework does not yet implement the React Flight protocol, Server Component serialization, client-reference manifests, Server Actions, route segment cache, prefetch protocol, static prerendering, or revalidation. Those remain explicit future milestones. The implementation still requires a successful full CI run and generated-app end-to-end validation before it can be considered stable.
+The build-time graph walk now follows static imports, re-exports, and dynamic imports from client boundary entries, with cycle protection. It is an initial dependency-safety check, not a complete compiler-enforced client/server build graph: it does not yet emit separate server/client reference manifests, transform client references, or implement Flight. The framework does not yet implement the React Flight protocol, Server Component serialization, client-reference manifests, Server Actions, route segment cache, prefetch protocol, static prerendering, or revalidation. Those remain explicit future milestones. The implementation still requires a successful full CI run and generated-app end-to-end validation before it can be considered stable.
 
 ## 1. Current Malalang baseline
 
