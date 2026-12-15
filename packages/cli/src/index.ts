@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-import { access } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { Command } from "commander";
 import { createJiti } from "jiti";
 import { build, createServer } from "vite";
 import { resolveConfig, type MalalangConfig } from "@malalang/core";
-import { malalang, MALALANG_SERVER_ENTRY_ID } from "@malalang/vite";
+import { malalang, MALALANG_SERVER_ENTRY_ID, type ClientReferenceManifest } from "@malalang/vite";
 import { createProductionServer, type ApiRouteDefinition, type RenderablePageRoute } from "@malalang/server";
 
 async function loadConfig(root: string): Promise<MalalangConfig> {
@@ -46,7 +46,8 @@ program.command("build").description("Build client and API server").action(async
   const outputDir = resolve(root, config.outDir);
   await build({ configFile: false, root, plugins: [malalang({ appDir: config.appDir })],
     build: { outDir: resolve(outputDir, "client"), emptyOutDir: true } });
-  await build({ configFile: false, root, plugins: [malalang({ appDir: config.appDir })],
+  const clientReferences = JSON.parse(await readFile(resolve(outputDir, "client", "malalang-client-references.json"), "utf8")) as ClientReferenceManifest;
+  await build({ configFile: false, root, plugins: [malalang({ appDir: config.appDir, clientReferences })],
     build: { ssr: MALALANG_SERVER_ENTRY_ID, outDir: resolve(outputDir, "server"), emptyOutDir: true,
       rollupOptions: { output: { entryFileNames: "server.mjs", format: "es" } } } });
   console.log("Malalang production build created in", outputDir);
