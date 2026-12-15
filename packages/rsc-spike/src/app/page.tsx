@@ -1,4 +1,4 @@
-import { Counter } from "./counter.js";
+import { Counter } from "./counter.tsx";
 
 export function Root({ pathname }: { pathname: string }) {
   return (
