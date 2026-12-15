@@ -34,6 +34,14 @@ The SSR foundation has been extended on `feat/react-ssr-foundation`:
 
 The build-time graph walk now follows static imports, re-exports, and dynamic imports from client boundary entries, with cycle protection. It is an initial dependency-safety check, not a complete compiler-enforced client/server build graph: it does not yet emit separate server/client reference manifests, transform client references, or implement Flight. The framework does not yet implement the React Flight protocol, Server Component serialization, client-reference manifests, Server Actions, route segment cache, prefetch protocol, static prerendering, or revalidation. Those remain explicit future milestones. The implementation still requires a successful full CI run and generated-app end-to-end validation before it can be considered stable.
 
+## Implementation decision — React Server Components runtime (2026-12-15)
+
+The next RSC implementation will use `@vitejs/plugin-rsc` as the initial Vite integration, behind Malalang-owned routing and runtime contracts. This avoids attempting to recreate React Flight or treating the existing client-reference metadata manifest as an RSC implementation.
+
+The decision, compatibility policy, three-environment topology, migration plan, and end-to-end acceptance criteria are recorded in [ADR 0002](./decisions/0002-react-server-components-runtime.md).
+
+Important compatibility constraint: React's framework-author APIs for RSC do not follow semver between React 19 minor versions. React, React DOM, and the RSC integration must therefore be pinned and tested as one exact compatibility set. No RSC runtime dependency has been enabled yet; the next code milestone is a minimal Vite compatibility spike and a generated-app end-to-end proof before replacing the existing SSR path.
+
 ## 1. Current Malalang baseline
 
 The framework currently has these packages:
