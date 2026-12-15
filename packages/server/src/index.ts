@@ -2,13 +2,14 @@ import { createServer, type IncomingMessage, type RequestListener, type Server, 
 import { readFile, realpath, stat } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
 import { matchRoute, type RouteDefinition } from "@malalang/router";
+import { renderPageToString, type RenderablePageRoute } from "./render.js";
 
 export type HttpMethod = "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE" | "OPTIONS";
 export interface RouteContext { params: Record<string, string>; }
 export type ApiHandler = (request: Request, context: RouteContext) => Response | Promise<Response>;
 export interface ApiRouteDefinition extends RouteDefinition { methods: Partial<Record<HttpMethod, ApiHandler>>; }
 export interface NodeServerOptions { routes: ApiRouteDefinition[]; bodyLimit?: number; onError?: (error: unknown, request?: Request) => void; }
-export interface ProductionServerOptions extends NodeServerOptions { staticDir: string; }
+export interface ProductionServerOptions extends NodeServerOptions { staticDir: string; pages?: RenderablePageRoute[]; }
 
 class PayloadTooLargeError extends Error {
   constructor(limit: number) { super(`Request body exceeds the configured ${limit} byte limit.`); this.name = "PayloadTooLargeError"; }
@@ -126,6 +127,48 @@ export function createProductionServer(options: ProductionServerOptions): Server
   return createServer((request, response) => {
     const pathname = (request.url ?? "/").split("?")[0] ?? "/";
     if (pathname === "/api" || pathname.startsWith("/api/")) { apiListener(request, response); return; }
+
+    const method = (request.method ?? "GET").toUpperCase();
+    const acceptsHtml = (request.headers.accept ?? "").includes("text/html");
+    if (options.pages && (method === "GET" || method === "HEAD") && acceptsHtml) {
+      const url = new URL(request.url ?? "/", "http://malalang.local");
+      const match = matchRoute(url.pathname, options.pages);
+      const route = match && options.pages.find((item) => item.id === match.route.id);
+      void (async () => {
+        const template = await readFile(join(options.staticDir, "index.html"), "utf8");
+        if (!route || !match) {
+          response.statusCode = 404;
+          response.setHeader("content-type", "text/html; charset=utf-8");
+          const notFound = template.replace(
+            '<div id="root"></div>',
+            '<div id="root"><main><h1>404 - Page not found</h1></main></div>',
+          );
+          response.end(method === "HEAD" ? undefined : notFound);
+          return;
+        }
+
+        const searchParams: Record<string, string | string[]> = {};
+        for (const key of new Set(url.searchParams.keys())) {
+          const values = url.searchParams.getAll(key);
+          searchParams[key] = values.length > 1 ? values : values[0] ?? "";
+        }
+        const rendered = renderPageToString(route, { params: match.params, searchParams });
+        if (!template.includes('<div id="root"></div>')) {
+          throw new Error("Malalang root element was not found in the built index.html.");
+        }
+        response.statusCode = 200;
+        response.setHeader("content-type", "text/html; charset=utf-8");
+        response.end(method === "HEAD" ? undefined : template.replace(
+          '<div id="root"></div>',
+          '<div id="root">' + rendered + "</div>",
+        ));
+      })().catch(() => {
+        if (!response.headersSent) sendJson(response, 500, { error: "Internal Server Error" });
+        else response.destroy();
+      });
+      return;
+    }
+
     void serveStatic(request, response, options.staticDir).catch(() => sendJson(response, 500, { error: "Internal Server Error" }));
   });
 }
