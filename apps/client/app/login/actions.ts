@@ -20,7 +20,11 @@ export async function loginAction(
     return failure(
       "VALIDATION_ERROR",
       "Enter a valid email address and password.",
-      parsed.error.flatten().fieldErrors,
+      parsed.error.issues.reduce<Record<string, string[]>>((errors, issue) => {
+        const field = issue.path.join(".");
+        (errors[field] ??= []).push(issue.message);
+        return errors;
+      }, {}),
     );
   }
 
