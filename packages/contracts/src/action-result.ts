@@ -7,23 +7,23 @@ export const ActionErrorSchema = z.object({
 });
 
 export const ActionResultSchema = <T extends z.ZodType>(dataSchema: T) =>
-  z.discriminatedUnion("success", [
-    z.object({ success: z.literal(true), data: dataSchema }),
-    z.object({ success: z.literal(false), error: ActionErrorSchema }),
+  z.discriminatedUnion("ok", [
+    z.object({ ok: z.literal(true), data: dataSchema }),
+    z.object({ ok: z.literal(false), error: ActionErrorSchema }),
   ]);
 
 export type ActionError = z.infer<typeof ActionErrorSchema>;
 export type ActionResult<T> =
-  | { success: true; data: T }
-  | { success: false; error: ActionError };
+  | { ok: true; data: T }
+  | { ok: false; error: ActionError };
 
-export const success = <T>(data: T): ActionResult<T> => ({ success: true, data });
+export const success = <T>(data: T): ActionResult<T> => ({ ok: true, data });
 
 export const failure = (
   code: string,
   message: string,
   fieldErrors?: Record<string, string[]>,
 ): ActionResult<never> => ({
-  success: false,
+  ok: false,
   error: { code, message, ...(fieldErrors ? { fieldErrors } : {}) },
 });
