@@ -12,7 +12,7 @@ Centralized Supabase access for the Malalang workspace.
 
 ## Data access rules
 
-- Reusable reads belong in `src/Queries/*`. They remain read-only and rely on PostgreSQL RLS; do not call `requireAdminUser()` from a query.
+- Reusable reads belong in `src/Queries/*`. They remain read-only and rely on PostgreSQL Row Level Security; do not call `requireAdminUser()` from a query.
 - Reusable writes belong in `src/Mutations/*`. Every administrator write must call `requireAdminUser()` before writing. Public submissions are permitted only with an explicit explanation.
 - Server Actions validate with Zod contracts and return `ActionResult<T>`.
 - Route revalidation stays in the calling application, not in this package.
@@ -20,7 +20,9 @@ Centralized Supabase access for the Malalang workspace.
 
 ## Administrator role
 
-The initial guard checks the server-managed Supabase `app_metadata.role === "admin"` claim. It never trusts user-editable `user_metadata`. The production role-assignment process and matching PostgreSQL `is_admin()` RLS function must be established in a reviewed SQL migration before privileged tables are introduced.
+The initial guard checks the server-managed Supabase `app_metadata.role === "admin"` claim. It never trusts user-editable `user_metadata`. The SQL migration `sql/0001_admin_role.sql` defines the matching `public.is_admin()` predicate for future RLS policies.
+
+The initial migration does not create application tables or assign roles. Provision the first administrator through a trusted Supabase administrative process; never allow a browser client to set its own `app_metadata`.
 
 ## Local database
 
@@ -32,4 +34,4 @@ pnpm db:reset
 pnpm gen:types
 ```
 
-Committed schema belongs in `packages/supabase/sql/`. Generated types belong only in `src/supabaseType.ts`. Type generation has not been run yet because the platform database schema has not been defined.
+Committed schema belongs in `packages/supabase/sql/`. Generated types belong only in `src/supabaseType.ts`. Type generation has not been run yet; it must be run after the local database is started and the SQL has been applied.
