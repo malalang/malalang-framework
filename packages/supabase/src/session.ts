@@ -30,5 +30,6 @@ export function createSupabaseProxyClient(request: NextRequest) {
     },
   });
 
-  return { supabase, response };
+  // Read the response after auth.getUser(); token refresh may replace it in setAll.
+  return { supabase, getResponse: () => response };
 }
