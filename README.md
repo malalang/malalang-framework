@@ -1,34 +1,49 @@
-# Malalang Framework
+# Malalang
 
-**A TypeScript-first, full-stack React framework with its own framework engine.**
+**A TypeScript-first full-stack application platform built on Next.js.**
 
-Malalang owns application conventions, file-system routing, development orchestration, server runtime contracts, CLI and deployment adapters. React is the UI foundation; Vite is the initial development/build integration behind a replaceable boundary.
+Malalang standardizes how we build, secure, operate and deploy applications in a pnpm/Turborepo monorepo. Next.js App Router provides the application framework; Malalang provides the shared architecture and infrastructure around it.
 
-> Status: early development (0.1.0). This is an experimental foundation, not a production-ready Next.js replacement.
+> Status: architecture transition in progress. The current repository still contains an experimental custom framework foundation. The new platform implementation is being introduced incrementally.
 
-## Requirements
-- Node.js 20+
-- pnpm 10+
+## Product direction
 
-## Development
-```bash
-pnpm install
-pnpm build
-pnpm typecheck
-pnpm test
+- **Applications:** independently deployable `apps/client` and `apps/admin` Next.js applications.
+- **Shared contracts:** Zod schemas, inferred types, action results and environment validation.
+- **Database:** centralized provider package with generated types, read-only Queries and write-only Mutations.
+- **Security:** server-side sessions, explicit authorization guards, RLS and server-only secrets.
+- **Tooling:** pnpm workspaces, catalog-managed dependencies, Turborepo, strict TypeScript and Biome.
+
+The canonical architecture standards live in the private [malalang/architecture](https://github.com/malalang/architecture) repository. See [Platform Architecture](./docs/PLATFORM-ARCHITECTURE.md) and [ADR 0003](./docs/decisions/0003-nextjs-platform-direction.md).
+
+## Monorepo layout
+
+```text
+apps/
+  client/                 # Public/customer Next.js application
+  admin/                  # Admin Next.js application
+packages/
+  contracts/              # Zod schemas and shared payload contracts
+  supabase/               # Database clients, types, Queries, Mutations, auth/session
+  config/                 # Biome, Next.js, Tailwind and TypeScript config
+  shared/                 # Optional framework-agnostic utilities
+  ai/                     # Optional shared AI integrations
+docs/
 ```
 
-For a generated application, run `pnpm build` and then `pnpm start` (after installing the published or locally linked Malalang packages).
+Optional packages are introduced only when they have a real use case. Admin UI components remain locally owned by `apps/admin` unless a proven cross-app need justifies a shared package.
 
-## Principles
-1. TypeScript-first public APIs.
-2. Clear server/browser boundaries.
-3. Deterministic file-based routing.
-4. Small packages with explicit contracts.
-5. Replaceable bundler and deployment adapters.
-6. Security-first handling of secrets and server-only modules.
+## Engineering rules
 
-## Current scope
-The current foundation includes static, dynamic and catch-all file-system routes, deterministic route precedence, route parameters, nested `layout.tsx` composition, client-side link navigation, Vite hot-module invalidation, a basic project generator and an explicit-route Node HTTP API runtime (`@malalang/server`) with method dispatch, request parsing and body-size limits. The development server discovers `src/app/api/**/route.ts` files and dispatches them through the Node runtime. `malalang build` now creates separate client and API-server outputs, and `malalang start` serves the built client and API routes from one Node HTTP server. The generator depends on Malalang packages being published to a package registry or linked locally. SSR, streaming, caching and server actions are not yet implemented.
+- Next.js Server Components by default; Client Components only for browser interaction.
+- Database reads and writes go through the centralized provider package.
+- Privileged writes require server-side authorization before execution.
+- Zod validates untrusted inputs; TypeScript types are inferred from schemas.
+- Package APIs use explicit export allowlists; no barrel-only `index.ts` files.
+- Dependency versions are managed through pnpm catalogs.
+- Biome is the only formatter/linter; do not add ESLint or Prettier.
+- Do not claim a change is validated until its checks have actually run.
 
-MIT licensed. See [LICENSE](./LICENSE).
+## Development
+
+The workspace is in transition. Use the scripts and package instructions in the current root manifests; the target scripts and app commands will be finalized as the monorepo foundation lands.
