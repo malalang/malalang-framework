@@ -24,7 +24,7 @@
     "db:test": "pnpm --filter @malalang/supabase db:test",
     "gen:types": "pnpm --filter @malalang/supabase supabase:types",
     "clean": "turbo run clean",
-    "malang": "pnpm --filter @malalang/platform-cli build && node packages/platform-cli/dist/index.js"
+    "malalang": "pnpm --filter @malalang/platform-cli build && node packages/platform-cli/dist/index.js"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
