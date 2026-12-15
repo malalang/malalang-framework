@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { access, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { createInterface } from "node:readline/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createJiti } from "jiti";
@@ -24,12 +25,12 @@ async function loadProjectConfig() {
   const path = join(projectRoot, "malalang.config.ts");
   try {
     await access(path);
-    const loaded = await createJiti(import.meta.url).import(path) as { default?: unknown };
-    return MalalangConfigSchema.parse(loaded.default ?? {});
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return MalalangConfigSchema.parse({});
     throw error;
   }
+  const loaded = await createJiti(import.meta.url).import(path) as { default?: unknown };
+  return MalalangConfigSchema.parse(loaded.default ?? {});
 }
 
 function usage(): never {
@@ -153,12 +154,10 @@ async function removeApp(name: string, yes: boolean): Promise<void> {
     throw new Error(`Application apps/${name} does not exist.`);
   }
   if (!yes) {
-    process.stdout.write(`Remove apps/${name} and all its files? [y/N] `);
-    const answer = await new Promise<string>((resolveAnswer) => {
-      process.stdin.setEncoding("utf8");
-      process.stdin.once("data", (value) => resolveAnswer(String(value).trim()));
-    });
-    if (!["y", "yes"].includes(answer.toLowerCase())) {
+    const prompt = createInterface({ input: process.stdin, output: process.stdout });
+    const answer = await prompt.question(`Remove apps/${name} and all its files? [y/N] `).catch(() => "");
+    prompt.close();
+    if (!["y", "yes"].includes(answer.trim().toLowerCase())) {
       console.log("Cancelled. No files were removed.");
       return;
     }
