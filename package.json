@@ -19,6 +19,7 @@
     "db:start": "pnpm --filter @malalang/supabase db:start",
     "db:stop": "pnpm --filter @malalang/supabase db:stop",
     "db:reset": "pnpm --filter @malalang/supabase db:reset",
+    "db:test": "pnpm --filter @malalang/supabase db:test",
     "gen:types": "pnpm --filter @malalang/supabase supabase:types",
     "clean": "turbo run clean"
   },
