@@ -54,6 +54,8 @@ begin
 end;
 $$;
 
+revoke all on function public.set_profile_updated_at() from public, anon, authenticated;
+
 create trigger profiles_set_updated_at
 before update on public.profiles
 for each row
@@ -89,6 +91,8 @@ $$;
 
 comment on function public.handle_new_auth_user() is
   'Creates a basic profile for each new Auth user. Only non-privileged display-name metadata is copied.';
+
+revoke all on function public.handle_new_auth_user() from public, anon, authenticated;
 
 create trigger on_auth_user_created
 after insert on auth.users
