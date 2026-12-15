@@ -214,6 +214,10 @@ h1 {
   box-shadow: var(--shadow-overlay);
 }
 
+.ui-empty-state p {
+  color: hsl(var(--muted));
+}
+
 .login-card > p:last-of-type {
   color: hsl(var(--muted));
   line-height: 1.7;
@@ -282,7 +286,6 @@ h1 {
   }
 }
 
-
 .ui-page-header {
   display: flex;
   align-items: flex-start;
@@ -327,10 +330,6 @@ h1 {
   border-radius: var(--radius-lg);
   background: hsl(var(--surface));
   text-align: center;
-}
-
-.ui-empty-state p {
-  color: hsl(var(--muted));
 }
 
 .ui-button {
