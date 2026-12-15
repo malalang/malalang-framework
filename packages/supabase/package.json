@@ -9,6 +9,7 @@
     "./server": "./src/server.ts",
     "./session": "./src/session.ts",
     "./auth": "./src/auth.ts",
+    "./admin": "./src/admin.ts",
     "./supabaseType": "./src/supabaseType.ts"
   },
   "scripts": {
