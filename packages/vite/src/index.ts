@@ -217,7 +217,7 @@ export function malalang(options: { appDir?: string } = {}): Plugin {
       }
 
       if (id === RESOLVED_SERVER_ENTRY_ID) {
-        return `import { routes } from ${JSON.stringify(MALALANG_ROUTES_ID)};\\nimport { apiRoutes } from ${JSON.stringify(MALALANG_API_ROUTES_ID)};\\nexport { routes, apiRoutes };`;
+        return `import { routes } from ${JSON.stringify(MALALANG_ROUTES_ID)};\nimport { apiRoutes } from ${JSON.stringify(MALALANG_API_ROUTES_ID)};\nexport { routes, apiRoutes };`;
       }
 
       if (id === RESOLVED_API_ROUTES_ID) {
