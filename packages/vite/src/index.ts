@@ -45,7 +45,7 @@ interface ClientOutputChunk {
   name: string;
   imports: string[];
   dynamicImports: string[];
-  modules: Record<string, unknown>;
+  modules: Record<string, any>;
   viteMetadata?: { importedCss: Set<string>; importedAssets: Set<string> };
 }
 
