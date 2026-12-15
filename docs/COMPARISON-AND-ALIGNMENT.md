@@ -1,3 +1,5 @@
+> **Superseded on 2026-12-15:** This document is retained as a historical assessment of the former custom-framework direction. Its implementation roadmap is no longer active. The current product objective is the Next.js-based Malalang application platform described in [Platform Architecture](./PLATFORM-ARCHITECTURE.md) and [ADR 0003](./decisions/0003-nextjs-platform-direction.md). Do not use the custom SSR/RSC roadmap below to plan new production work.
+
 # Malalang vs Next.js Canary — Architecture Assessment
 
 **Assessment date:** 2026-12-14  
