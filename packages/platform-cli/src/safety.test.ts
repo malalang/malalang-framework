@@ -1,3 +1,4 @@
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { assertSafeApplicationName, resolveTemplateFile, toPackageName } from "./safety.js";
 
@@ -20,10 +21,12 @@ describe("application naming", () => {
 
 describe("template file paths", () => {
   it("resolves files inside the app destination", () => {
-    expect(resolveTemplateFile("/repo/templates/basic", "/repo/apps/landingPage", "app/page.tsx"))
+    const templateDirectory = resolve("repo", "templates", "basic");
+    const destination = resolve("repo", "apps", "landingPage");
+    expect(resolveTemplateFile(templateDirectory, destination, "app/page.tsx"))
       .toEqual({
-        sourcePath: "/repo/templates/basic/app/page.tsx",
-        targetPath: "/repo/apps/landingPage/app/page.tsx",
+        sourcePath: join(templateDirectory, "app", "page.tsx"),
+        targetPath: join(destination, "app", "page.tsx"),
       });
   });
 
