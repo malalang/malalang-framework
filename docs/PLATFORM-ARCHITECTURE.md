@@ -171,7 +171,7 @@ GitLab variables are per application/project. Do not store secrets in the reposi
 2. Platform Next.js apps and shared contracts.
 3. Supabase platform integration and secure built-in auth primitives.
 4. SQL migration conventions, local Supabase test workflow and generated database types.
-5. Next.js platform CLI: `app add`, `app list`, `app remove`, `template list`, `template info`, followed by `create-malalang` and `db create`, `db reset`, `db types`, `db generate`, `db test`.
+5. **Initial implementation:** `packages/platform-cli` provides `app add`, `app list`, `app remove`, `template list` and `template info`, with a bundled Next.js landing-page template and Zod config schema. Remaining CLI work: template authoring/remote registry, project creation, database commands and schema-aware code generation.
 6. Editable typed Query/Mutation scaffolding and schema introspection.
 7. Customizable auth UI/provider/config APIs and complete auth flows.
 8. GitLab templates for isolated validation and protected Supabase migration deployment.
