@@ -23,5 +23,8 @@
     "vite": "8.4.2",
     "@playwright/test": "1.66.0",
     "@types/node": "22.15.0"
+  },
+  "engines": {
+    "node": ">=20.19.0"
   }
 }
