@@ -1,6 +1,6 @@
 "use client";
 
-import { getPublicSupabaseEnv } from "@malalang/contracts/env";
+import { getPublicSupabaseEnv } from "@malalang/contracts/public-env";
 import { createBrowserClient } from "@supabase/ssr";
 import type { Database } from "./supabaseType";
 
