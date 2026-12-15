@@ -50,7 +50,7 @@ describe("renderPageToString", () => {
     stream = renderPageToPipeableStream(
       { id: "stream", path: "/stream", component: Page, layouts: [RootLayout] },
       { params: { name: "Stream" }, searchParams: {} },
-      { onAllReady: () => stream.pipe(body), onShellError: (error) => body.destroy(error) },
+      { onAllReady: () => stream.pipe(body), onShellError: (error) => body.destroy(error instanceof Error ? error : new Error(String(error))) },
     );
 
     expect(await htmlPromise).toContain("<main>Hello Stream</main>");
