@@ -40,14 +40,18 @@ pnpm dev:client
 pnpm dev:admin
 ```
 
-Run checks:
+## Validation without GitHub Actions
+
+This repository does not depend on GitHub Actions. Run the validation commands locally before pushing or opening/updating a pull request:
 
 ```bash
 pnpm lint
 pnpm typecheck
-pnpm build
 pnpm test
+pnpm build
 ```
+
+Record the command results with the change or pull request. A Vercel deployment/build is an additional application build check; it does not replace unit tests, database tests, or security review. Do not describe checks as passing unless they have actually been run.
 
 ## Supabase setup
 
@@ -64,16 +68,16 @@ pnpm db:test
 pnpm gen:types
 ```
 
-Do not add privileged tables until the role-assignment process and corresponding RLS policies have been reviewed and committed.
+These database checks require Docker and a working local Supabase environment. Do not add privileged tables until the role-assignment process and corresponding RLS policies have been reviewed and committed.
 
 ## Deployment
 
-Deploy `apps/client` and `apps/admin` as separate Vercel projects, each with its respective root directory and environment variables.
+Deploy `apps/client` and `apps/admin` as separate Vercel projects, each with its respective root directory and environment variables. Vercel Git integration can create preview deployments and production deployments without GitHub Actions.
 
 ## Architecture standards
 
-The implementation follows the private `malalang/architecture` standards repository. See [Platform Architecture](docs/PLATFORM-ARCHITECTURE.md), [ADR 0003](docs/decisions/0003-nextjs-platform-direction.md), and [Supabase package guide](packages/supabase/README.md).
+The implementation follows the `malalang/architecture` standards repository. See [Platform Architecture](docs/PLATFORM-ARCHITECTURE.md), [ADR 0003](docs/decisions/0003-nextjs-platform-direction.md), and [Supabase package guide](packages/supabase/README.md).
 
 ## Migration status
 
-The Next.js workspace, client/admin shells, shared contracts, Supabase SSR clients, proxy session refresh, administrator sign-in foundation, admin-role predicate, and initial shared-profile RLS policies are in place on the migration branch. Versioned migrations and database security tests have been added but still require execution against local Supabase. Product-domain schema, generated database types, committed lockfile, and verified CI/build remain outstanding. Existing custom runtime code is not the active application framework.
+The Next.js workspace, client/admin shells, shared contracts, Supabase SSR clients, proxy session refresh, administrator sign-in foundation, admin-role predicate, and initial shared-profile RLS policies are in place on the migration branch. Versioned migrations and database security tests have been added but still require execution against local Supabase. Product-domain schema, generated database types, committed lockfile, and verified production builds remain outstanding. Existing custom runtime code is not the active application framework.
