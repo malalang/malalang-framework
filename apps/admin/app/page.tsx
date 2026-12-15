@@ -1,10 +1,17 @@
+import { requireAdminUser } from "@malalang/supabase/auth";
+import { forbidden, redirect } from "next/navigation";
+
 const areas = [
   { title: "Application control", description: "Manage platform configuration and services." },
   { title: "People and access", description: "A secure foundation for roles and permissions." },
   { title: "Operations", description: "Bring business workflows into one workspace." },
 ];
 
-export default function AdminHomePage() {
+export default async function AdminHomePage() {
+  const auth = await requireAdminUser();
+  if (auth.error === "unauthenticated") redirect("/login");
+  if (auth.error === "forbidden") forbidden();
+
   return (
     <main className="shell">
       <aside className="sidebar">
