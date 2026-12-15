@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 type TemplateManifest = {
@@ -56,7 +56,7 @@ async function readManifest(id: string): Promise<TemplateManifest> {
   }
   const path = join(templateRoot, id, "template.json");
   const manifest = JSON.parse(await readFile(path, "utf8")) as TemplateManifest;
-  if (manifest.id !== id || !Array.isArray(manifest.files)) {
+  if (manifest.id !== id || typeof manifest.version !== "string" || typeof manifest.name !== "string" || typeof manifest.description !== "string" || !Array.isArray(manifest.files) || !manifest.files.every((file) => typeof file === "string")) {
     throw new Error(`Template "${id}" has an invalid manifest.`);
   }
   return manifest;
@@ -125,19 +125,24 @@ async function addApp(name: string, templateId: string): Promise<void> {
 
   const templateDirectory = join(templateRoot, templateId);
   await mkdir(appRoot, { recursive: true });
-  await cp(templateDirectory, destination, {
-    recursive: true,
-    filter: (source) => !source.endsWith("template.json"),
-  });
 
   try {
+    await mkdir(destination, { recursive: false });
     for (const file of manifest.files) {
-      const path = join(destination, file);
-      const current = await readFile(path, "utf8");
+      if (isAbsolute(file) || file.split(/[\\\\/]/).includes("..")) {
+        throw new Error(`Template contains an unsafe file path: ${file}`);
+      }
+      const sourcePath = resolve(templateDirectory, file);
+      const targetPath = resolve(destination, file);
+      if (!targetPath.startsWith(destination + sep)) {
+        throw new Error(`Template file escapes the application directory: ${file}`);
+      }
+      const current = await readFile(sourcePath, "utf8");
       const replaced = current
         .replaceAll("{{appName}}", name)
         .replaceAll("{{packageName}}", `@product/${toPackageName(name)}`);
-      await writeFile(path, replaced, "utf8");
+      await mkdir(dirname(targetPath), { recursive: true });
+      await writeFile(targetPath, replaced, "utf8");
     }
   } catch (error) {
     await rm(destination, { recursive: true, force: true });
