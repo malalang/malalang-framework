@@ -1,21 +1,22 @@
 import "server-only";
 
-import type { User } from "@supabase/supabase-js";
+import type { SupabaseClient, User } from "@supabase/supabase-js";
+import type { Database } from "./supabaseType";
 import { createClient } from "./server";
 
 export type AuthGuardResult =
-  | { user: User; error: null }
-  | { user: null; error: "unauthenticated" | "forbidden" };
+  | { user: User; supabase: SupabaseClient<Database>; error: null }
+  | { user: null; supabase: null; error: "unauthenticated" | "forbidden" };
 
 export async function requireAuthenticatedUser(): Promise<AuthGuardResult> {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getUser();
 
   if (error || !data.user) {
-    return { user: null, error: "unauthenticated" };
+    return { user: null, supabase: null, error: "unauthenticated" };
   }
 
-  return { user: data.user, error: null };
+  return { user: data.user, supabase, error: null };
 }
 
 export async function requireAdminUser(): Promise<AuthGuardResult> {
@@ -27,7 +28,7 @@ export async function requireAdminUser(): Promise<AuthGuardResult> {
 
   // app_metadata is server-controlled; never trust user-editable user_metadata for roles.
   if (result.user.app_metadata.role !== "admin") {
-    return { user: null, error: "forbidden" };
+    return { user: null, supabase: null, error: "forbidden" };
   }
 
   return result;
