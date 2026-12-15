@@ -14,7 +14,9 @@
       "packages/config/**",
       ".github/workflows/**",
       "*.json",
-      "*.yaml"
+      "*.yaml",
+      "packages/platform-cli/**",
+      "scripts/**"
     ]
   },
   "formatter": {
