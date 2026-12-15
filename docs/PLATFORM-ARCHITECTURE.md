@@ -1,6 +1,6 @@
 # Malalang Full-Stack Application Platform
 
-**Status:** Direction approved; workspace, app shells, contracts, Supabase SSR clients, and initial platform authentication are implemented on the migration branch. CLI database workflow, customizable auth API, lockfile generation and executable validation remain outstanding.
+**Status:** Direction approved; workspace, app shells, contracts, Supabase SSR clients, initial platform authentication, and the application/template architecture decision are documented on the migration branch. The Next.js app/template CLI, database workflow, customizable auth API, lockfile generation and executable validation remain outstanding.
 **Primary objective:** Build a reusable, standards-driven full-stack application platform on top of Next.js. Malalang is not a Next.js competitor and will not maintain its own React renderer, router, compiler, or Flight implementation.
 
 ## 1. Product definition
@@ -92,31 +92,44 @@ Customization is expected, not an afterthought:
 
 Authentication proves identity; authorization decides what the identity may do. Never trust client-editable `user_metadata` for roles. Verify sessions server-side and enforce database access with RLS.
 
-## 5. Repository model
+## 5. Repository and generated application model
 
-This repository is one pnpm/Turborepo monorepo for Malalang platform applications and internal packages.
+The Malalang platform repository is one pnpm/Turborepo monorepo. Its platform apps live directly in `apps/` and are independently deployable. A generated product follows the same model, with a standard client and admin app plus optional applications.
 
 ```text
-malalang/
+my-application/
 ├── apps/
 │   ├── client/
-│   └── admin/
+│   ├── admin/
+│   └── landingPage/           # optional; created by the CLI when requested
 ├── packages/
+│   ├── supabase/              # reusable integration; product schema remains product-owned
 │   ├── contracts/
-│   ├── supabase/              # Malalang platform's Supabase integration + schema
-│   ├── cli/                   # planned create-malalang and db commands
-│   └── config/
-├── docs/
-└── pnpm-workspace.yaml
+│   ├── shared/
+│   ├── config/
+│   ├── typescript-config/
+│   └── ui/                    # optional
+├── supabase/
+│   ├── migrations/
+│   └── tests/
+├── .env.example
+├── malalang.config.ts
+├── package.json
+├── pnpm-workspace.yaml
+└── turbo.json
 ```
 
-Generated products receive their own application database files and configuration. Platform migrations and platform generated types are not copied into product applications.
+Real applications are placed directly inside `apps/`. There is no `apps/template` directory. Templates are reusable starter blueprints maintained by the framework distribution; the CLI copies a selected blueprint into a real `apps/<name>` application. Each app owns its routes, app configuration, environment contract and deployment settings. Apps share code through explicit workspace packages and must not import sibling app internals.
+
+All apps in one generated product use that product's single Supabase project by default for business data, Supabase Auth and Storage. Do not create one Supabase project per app. The product owns its SQL migrations, generated database types, RLS policies and storage configuration. Platform migrations and platform generated types are not copied into generated products.
+
+See [Applications and Templates](APPLICATIONS-AND-TEMPLATES.md) and [ADR 0006](decisions/0006-application-and-template-model.md).
 
 ## 6. Package boundaries
 
 - `packages/contracts` owns shared Zod schemas, inferred types, ActionResult and environment validation.
 - `packages/supabase` owns reusable Supabase client/session/auth primitives and the Malalang platform database schema/types/queries/mutations.
-- `packages/cli` will own application creation and terminal-driven database scaffolding, migration, test and type-generation commands.
+- The Next.js platform CLI will own application/template management and terminal-driven database scaffolding, migration, test and type-generation commands. The historical Vite-runtime CLI is not the implementation target for these commands.
 - Product-specific SQL, Query/Mutation modules and business contracts live in the generated product repository.
 - `packages/config/*` owns shared tooling configuration only.
 - Every internal package uses explicit package export allowlists.
@@ -147,9 +160,10 @@ GitLab variables are per application/project. Do not store secrets in the reposi
 ## 9. Deployment
 
 - Malalang's `apps/client` and `apps/admin` are independently deployable Next.js apps and use the platform Supabase project.
-- Each generated product deploys independently and uses its own Supabase project.
-- Vercel deploys the Next.js application; GitLab owns the validated SQL migration deployment workflow to Supabase.
-- Each app's Vercel and GitLab environments must point to the same intended application Supabase project, while production credentials remain protected.
+- Each generated app (including optional apps such as `landingPage`) is independently deployable.
+- All apps belonging to one generated product use that product's single Supabase project by default.
+- Vercel deploys each Next.js application; GitLab owns the validated SQL migration deployment workflow to Supabase.
+- Each app's Vercel and GitLab environments must point to the same intended product Supabase project, while production credentials remain protected.
 
 ## 10. Implementation sequence
 
@@ -157,7 +171,7 @@ GitLab variables are per application/project. Do not store secrets in the reposi
 2. Platform Next.js apps and shared contracts.
 3. Supabase platform integration and secure built-in auth primitives.
 4. SQL migration conventions, local Supabase test workflow and generated database types.
-5. `packages/cli`: `create-malalang`, `db create`, `db reset`, `db types`, `db generate`, `db test`.
+5. Next.js platform CLI: `app add`, `app list`, `app remove`, `template list`, `template info`, followed by `create-malalang` and `db create`, `db reset`, `db types`, `db generate`, `db test`.
 6. Editable typed Query/Mutation scaffolding and schema introspection.
 7. Customizable auth UI/provider/config APIs and complete auth flows.
 8. GitLab templates for isolated validation and protected Supabase migration deployment.
