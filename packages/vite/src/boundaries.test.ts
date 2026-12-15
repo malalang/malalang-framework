@@ -36,8 +36,12 @@ describe("module boundaries", () => {
       .toContain('A module cannot declare both "use client" and "use server".');
   });
 
+  it("clearly rejects the unsupported Server Actions directive", () => {
+    expect(getModuleBoundaryViolations('"use server"; export async function save() {}'))
+      .toContain('"use server" modules are reserved; Server Actions are not implemented yet.');
+  });
+
   it("does not restrict server or shared modules", () => {
-    expect(getModuleBoundaryViolations('"use server"; import { readFile } from "node:fs";')).toEqual([]);
     expect(getModuleBoundaryViolations('import { readFile } from "node:fs";')).toEqual([]);
   });
 
