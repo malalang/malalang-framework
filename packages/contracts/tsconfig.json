@@ -1,0 +1,5 @@
+{
+  "extends": "@malalang/tsconfig/base",
+  "compilerOptions": { "module": "NodeNext", "moduleResolution": "NodeNext", "declaration": true },
+  "include": ["src/**/*.ts"]
+}
