@@ -17,6 +17,7 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
     "clean": "node -e \"require('node:fs').rmSync('.turbo',{recursive:true,force:true})\""
   },
   "dependencies": {
