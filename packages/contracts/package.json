@@ -17,6 +17,10 @@
       "types": "./src/env.ts",
       "default": "./src/env.ts"
     },
+    "./public-env": {
+      "types": "./src/public-env.ts",
+      "default": "./src/public-env.ts"
+    },
     "./profile": {
       "types": "./src/profile.ts",
       "default": "./src/profile.ts"
