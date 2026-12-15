@@ -8,7 +8,8 @@ import {
   discoverPages,
   fileToRoutePath,
   layoutsForPage,
-  createClientReferenceManifest
+  createClientReferenceManifest,
+  assertClientReferenceManifest
 } from "./index.js";
 
 let root = "";
@@ -109,5 +110,21 @@ describe("client reference manifest", () => {
 
   it("fails when a client boundary is missing from browser output", () => {
     expect(() => createClientReferenceManifest(["/app/missing.tsx"], [])).toThrow(/was not emitted/);
+  });
+});
+
+
+describe("client reference manifest validation", () => {
+  it("accepts a valid empty version 1 manifest", () => {
+    expect(() => assertClientReferenceManifest({ version: 1, modules: {}, chunks: {} })).not.toThrow();
+  });
+
+  it("rejects unsupported versions and malformed module records", () => {
+    expect(() => assertClientReferenceManifest({ version: 2, modules: {}, chunks: {} })).toThrow(/expected version 1/);
+    expect(() => assertClientReferenceManifest({ version: 1, modules: { button: { id: "other" } }, chunks: {} })).toThrow(/Invalid client reference entry/);
+  });
+
+  it("rejects malformed chunk records", () => {
+    expect(() => assertClientReferenceManifest({ version: 1, modules: {}, chunks: { "assets/app.js": { imports: [] } } })).toThrow(/Invalid client chunk entry/);
   });
 });
