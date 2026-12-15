@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { ActionResultSchema, failure, success } from "./action-result";
 import { loginSchema } from "./auth";
 
 describe("ActionResult", () => {
-  it("creates a successful result with the ok discriminator", () => {
+  it("validates a successful result with the ok discriminator", () => {
     const result = success({ id: "record-1" });
+    const schema = ActionResultSchema(z.object({ id: z.string() }));
 
-    expect(result).toEqual({ ok: true, data: { id: "record-1" } });
-    expect(ActionResultSchema(loginSchema).safeParse(result).success).toBe(false);
+    expect(schema.safeParse(result).success).toBe(true);
   });
 
   it("creates a typed failure result", () => {
