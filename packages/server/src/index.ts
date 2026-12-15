@@ -3,7 +3,7 @@ import { PassThrough } from "node:stream";
 import { readFile, realpath, stat } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
 import { matchRoute, type RouteDefinition } from "@malalang/router";
-import { renderPageToPipeableStream, renderPageToString, type RenderablePageRoute } from "./render.js";
+import { renderPageToPipeableStream, type RenderablePageRoute } from "./render.js";
 
 export type HttpMethod = "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE" | "OPTIONS";
 export interface RouteContext { params: Record<string, string>; }
