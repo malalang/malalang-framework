@@ -1,3 +1,34 @@
+:root {
+  color-scheme: light;
+  --background: 220 33% 98%;
+  --foreground: 222 47% 11%;
+  --surface: 0 0% 100%;
+  --border: 214 32% 91%;
+  --muted: 215 16% 47%;
+  --primary: 243 75% 59%;
+  --primary-hover: 244 58% 41%;
+  --primary-foreground: 0 0% 100%;
+  --danger: 0 72% 42%;
+  --focus: 226 100% 78%;
+  --radius-sm: 0.5rem;
+  --radius-lg: 1.25rem;
+  --shadow-card: 0 24px 80px hsl(222 47% 11% / 7%);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: 222 47% 8%;
+  --foreground: 210 40% 96%;
+  --surface: 222 40% 12%;
+  --border: 217 25% 25%;
+  --muted: 215 18% 68%;
+  --primary: 239 84% 72%;
+  --primary-hover: 239 84% 80%;
+  --primary-foreground: 222 47% 11%;
+  --danger: 0 75% 70%;
+  --focus: 226 100% 78%;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -9,29 +40,52 @@ body {
 }
 
 body {
-  background: #f8fafc;
-  color: #0f172a;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
   font-family: Arial, Helvetica, sans-serif;
 }
 
-.page {
+a {
+  color: hsl(var(--primary));
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid hsl(var(--focus));
+  outline-offset: 2px;
+}
+
+.page,
+.auth-page {
   display: grid;
   min-height: 100vh;
   place-items: center;
-  padding: 2rem;
+  padding: 1.5rem;
 }
 
-.hero {
+.hero,
+.auth-panel {
   width: min(100%, 760px);
   padding: clamp(2rem, 7vw, 5rem);
-  border: 1px solid #e2e8f0;
-  border-radius: 1.5rem;
-  background: white;
-  box-shadow: 0 24px 80px rgb(15 23 42 / 7%);
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-lg);
+  background: hsl(var(--surface));
+  box-shadow: var(--shadow-card);
+}
+
+.auth-panel {
+  width: min(100%, 440px);
+  padding: clamp(1.5rem, 5vw, 2.75rem);
 }
 
 .eyebrow {
-  color: #4f46e5;
+  color: hsl(var(--primary));
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -45,35 +99,18 @@ h1 {
   line-height: 1.02;
 }
 
-.intro {
-  max-width: 560px;
-  color: #475569;
-  font-size: 1.125rem;
-  line-height: 1.7;
-}
-
-
-.auth-page {
-  display: grid;
-  min-height: 100vh;
-  place-items: center;
-  padding: 1.5rem;
-}
-
-.auth-panel {
-  width: min(100%, 440px);
-  padding: clamp(1.5rem, 5vw, 2.75rem);
-  border: 1px solid #e2e8f0;
-  border-radius: 1.25rem;
-  background: #fff;
-  box-shadow: 0 20px 60px rgb(15 23 42 / 7%);
-}
-
 .auth-panel h1 {
   margin: 0.75rem 0;
   font-size: clamp(2rem, 7vw, 2.75rem);
   letter-spacing: -0.05em;
   line-height: 1.1;
+}
+
+.intro {
+  max-width: 560px;
+  color: hsl(var(--muted));
+  font-size: 1.125rem;
+  line-height: 1.7;
 }
 
 .auth-panel .intro {
@@ -96,19 +133,10 @@ h1 {
   width: 100%;
   min-height: 46px;
   padding: 0.7rem 0.8rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 0.55rem;
-  background: #fff;
-  color: #0f172a;
-  font: inherit;
-}
-
-.auth-form input:focus-visible,
-.auth-form button:focus-visible,
-.auth-panel button:focus-visible,
-.auth-switch a:focus-visible {
-  outline: 3px solid #a5b4fc;
-  outline-offset: 2px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-sm);
+  background: hsl(var(--surface));
+  color: hsl(var(--foreground));
 }
 
 .auth-form button,
@@ -117,9 +145,9 @@ h1 {
   margin-top: 0.8rem;
   padding: 0.7rem 1rem;
   border: 0;
-  border-radius: 0.55rem;
-  background: #4338ca;
-  color: #fff;
+  border-radius: var(--radius-sm);
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
   cursor: pointer;
   font: inherit;
   font-weight: 700;
@@ -133,17 +161,25 @@ h1 {
 
 .auth-switch {
   margin: 1.5rem 0 0;
-  color: #475569;
+  color: hsl(var(--muted));
   font-size: 0.9rem;
 }
 
 .auth-switch a {
-  color: #4338ca;
+  color: hsl(var(--primary));
   font-weight: 700;
 }
 
 .form-error {
   margin: 0.5rem 0;
-  color: #b91c1c;
+  color: hsl(var(--danger));
   font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button,
+  input {
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  }
 }
