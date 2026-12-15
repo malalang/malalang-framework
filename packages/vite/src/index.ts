@@ -4,6 +4,7 @@ import type { RequestListener } from "node:http";
 import type { Plugin } from "vite";
 import { createNodeRequestListener, renderPageToString, type ApiRouteDefinition, type RenderablePageRoute } from "@malalang/server";
 import { matchRoute, sortRoutes } from "@malalang/router";
+import { assertValidModuleBoundary } from "./boundaries.js";
 
 export const MALALANG_ROUTES_ID = "virtual:malalang-routes";
 export const MALALANG_API_ROUTES_ID = "virtual:malalang-api-routes";
@@ -190,6 +191,12 @@ export function malalang(options: { appDir?: string } = {}): Plugin {
         })().catch((error: unknown) => next(error));
       });
     },
+    transform(code, id) {
+      const file = id.split("?")[0] ?? id;
+      if (!file.startsWith(`${appDir}${sep}`) || !/\\.[cm]?[jt]sx?$/.test(file)) return null;
+      assertValidModuleBoundary(code, file);
+      return null;
+    },
     resolveId(id) {
       if (id === MALALANG_ROUTES_ID) return RESOLVED_ROUTES_ID;
       if (id === MALALANG_API_ROUTES_ID) return RESOLVED_API_ROUTES_ID;
@@ -251,3 +258,5 @@ export function malalang(options: { appDir?: string } = {}): Plugin {
     }
   };
 }
+
+export { assertValidModuleBoundary, getModuleBoundary, getModuleBoundaryViolations, type ModuleBoundary } from "./boundaries.js";
