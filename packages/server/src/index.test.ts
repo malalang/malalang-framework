@@ -3,8 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
+import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createNodeServer, createProductionServer, type ApiRouteDefinition } from "./index.js";
+import { createNodeServer, createProductionServer, type ApiRouteDefinition, type RenderablePageRoute } from "./index.js";
 
 let server: Server | undefined;
 let baseUrl = "";
@@ -85,6 +86,23 @@ describe("createProductionServer", () => {
     expect(await api.json()).toEqual({ status: "ok" });
     const missing = await fetch(`${baseUrl}/api/missing`, { headers: { accept: "text/html" } });
     expect(missing.status).toBe(404); expect(await missing.json()).toEqual({ error: "Not Found" });
+  });
+  it("renders matched application pages on the production server", async () => {
+    staticDir = await mkdtemp(join(tmpdir(), "malalang-production-ssr-"));
+    await writeFile(join(staticDir, "index.html"), '<html><body><div id="root"></div><script src="/assets/app.js"></script></body></html>');
+    const pages: RenderablePageRoute[] = [{
+      id: "post",
+      path: "/posts/:slug",
+      component: ({ params }) => createElement("main", null, "Post: " + params.slug),
+      layouts: [(props) => createElement("section", { "data-layout": "root" }, props.children)],
+    }];
+    await listen(createProductionServer({ routes: [], pages, staticDir }));
+    const response = await fetch(`${baseUrl}/posts/hello-world?from=home`, { headers: { accept: "text/html" } });
+    const html = await response.text();
+    expect(response.status).toBe(200);
+    expect(html).toContain('data-layout="root"');
+    expect(html).toContain("<main>Post: hello-world</main>");
+    expect(html).toContain("/assets/app.js");
   });
   it("returns 404 for missing assets rather than returning the app shell", async () => {
     staticDir = await mkdtemp(join(tmpdir(), "malalang-missing-asset-"));
