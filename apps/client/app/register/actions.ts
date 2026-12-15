@@ -19,14 +19,18 @@ export async function registerAction(
   });
 
   if (!parsed.success) {
+    const fieldErrors: Record<string, string[]> = {};
+    for (const issue of parsed.error.issues) {
+      const field = issue.path.join(".");
+      if (!fieldErrors[field]) {
+        fieldErrors[field] = [];
+      }
+      fieldErrors[field].push(issue.message);
+    }
     return failure(
       "VALIDATION_ERROR",
       "Check the information entered and try again.",
-      parsed.error.issues.reduce<Record<string, string[]>>((errors, issue) => {
-        const field = issue.path.join(".");
-        (errors[field] ??= []).push(issue.message);
-        return errors;
-      }, {}),
+      fieldErrors,
     );
   }
 
