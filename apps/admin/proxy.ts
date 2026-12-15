@@ -7,7 +7,7 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getUser();
   const response = getResponse();
 
-  if (pathname === "/login" || pathname === "/unauthorized") {
+  if (pathname === "/login" || pathname === "/access-denied") {
     return response;
   }
 
@@ -15,7 +15,7 @@ export async function proxy(request: NextRequest) {
   if (!data.user) {
     redirectPath = "/login";
   } else if (data.user.app_metadata.role !== "admin") {
-    redirectPath = "/unauthorized";
+    redirectPath = "/access-denied";
   }
 
   if (!redirectPath) {
