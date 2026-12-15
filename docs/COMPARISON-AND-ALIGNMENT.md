@@ -181,3 +181,16 @@ A generated fixture application must demonstrate all of the following in automat
 - Production `build` followed by `start` works from the generated output directory.
 
 Until these checks pass, SSR/hydration remains in progress.
+
+
+## Implementation progress — client-reference manifest foundation (2026-12-15)
+
+The client/server build pipeline now has an explicit browser-reference metadata contract:
+
+- The browser build identifies modules marked with `"use client"` and maps each emitted module to its owning JavaScript chunk.
+- Each module record includes its exported names, static chunk dependency chain, associated CSS, and emitted assets.
+- The client build emits `malalang-client-references.json` as a versioned manifest.
+- The CLI reads that manifest between the browser and server builds and injects it into the server build's virtual application entry as `clientReferences`.
+- Unit tests cover chunk mapping, export names, CSS/assets, and missing client output.
+
+This is reference metadata only. It does not yet replace client component imports with React client references, produce a Flight payload, or implement the React Server Components protocol. The next step is to consume the manifest in a deliberate client-reference transform and define the Flight transport contract. Build/typecheck/test validation remains blocked by GitHub Actions runner assignment; this new code has not yet been executed by CI.
