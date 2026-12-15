@@ -1,10 +1,18 @@
 "use server";
 
+import { failure, success, type ActionResult } from "@malalang/contracts/action-result";
 import { createClient } from "@malalang/supabase/server";
-import { redirect } from "next/navigation";
 
-export async function signOutAction() {
+export async function signOutAction(
+  _previousState: ActionResult<null>,
+  _formData: FormData,
+): Promise<ActionResult<null>> {
   const supabase = await createClient();
-  await supabase.auth.signOut();
-  redirect("/login");
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    return failure("SIGN_OUT_FAILED", "Unable to sign out. Please try again.");
+  }
+
+  return success(null);
 }
