@@ -74,17 +74,9 @@ pnpm malalang template info nextjs-storefront
 
 ### `app add`
 
-Implemented for the bundled Next.js landing-page template. It validates the name and template, refuses an existing destination, copies the starter files, substitutes the app/package names, and rolls back the newly created app directory if substitution fails. The existing pnpm `apps/*` workspace glob discovers the new app automatically.
+Implemented for the bundled `nextjs-landing-page` template. The command validates the application name, loads the optional project configuration, selects the explicit or default template, refuses an existing destination, copies only manifest-declared files, substitutes the declared app/package tokens, and removes the new app directory if generation fails. The existing pnpm `apps/*` workspace glob discovers the app; the CLI does not rewrite the workspace manifest or register the app in root configuration.
 
-1. Validate the app name and ensure `apps/<name>` does not exist.
-2. Resolve the selected template and check its Malalang/Next.js compatibility.
-3. Preview the files and configuration changes.
-4. Copy the template into `apps/<name>`, substituting only declared template variables.
-5. Add or verify workspace discovery and root task configuration.
-6. Register the app in `malalang.config.ts` if explicit registration is needed by the project configuration.
-7. Print the app's development, build and deployment commands.
-
-The operation must be safe to rerun: an existing app is never silently replaced. If an operation fails partway through, the CLI must report exactly which files were created and which configuration changes were applied.
+The CLI currently does not provide a dry-run/preview mode or execute template scripts. It prints the generated app's next development command after successful creation.
 
 ### `app list`
 
@@ -119,8 +111,10 @@ Root convenience scripts may remain for the standard `client` and `admin` apps.
 
 ## Implementation status and next steps
 
-1. **Implemented:** a separate `@malalang/platform-cli` package, avoiding the historical Vite runtime CLI.
-2. **Implemented:** `pnpm malalang app add`, `app list`, `app remove`, `template list` and `template info`.
-3. **Implemented:** a bundled, versioned `nextjs-landing-page` template and Zod config schema/`defineConfig` export.
-4. **Outstanding:** automated unit tests for name validation, template resolution, conflict detection, safe copying and workspace discovery.
-5. **Outstanding:** run the CLI in a generated sample project, add `landingPage`, install dependencies, and verify `client`, `admin` and `landingPage` independently typecheck and build.
+1. **Implemented:** a separate `@malalang/platform-cli` package with app add/list/remove and template list/info commands.
+2. **Implemented:** a bundled, versioned `nextjs-landing-page` template and Zod-backed project configuration.
+3. **Implemented:** unit tests for application naming and template path safety.
+4. **Implemented:** CLI integration tests for generation, package-name substitution, filesystem discovery, duplicate protection, confirmed removal and cancellation.
+5. **Implemented:** `pnpm test:cli:smoke`, which creates `apps/landingPage`, installs workspace dependencies, typechecks and production-builds the generated app, lists it, then removes it and restores the workspace install.
+6. **Outstanding:** run the expanded tests and smoke test in GitLab CI. Add `pnpm test:cli:smoke` to the GitLab validation job after the normal workspace build.
+7. **Outstanding:** additional templates, template-authoring documentation, `create-malalang`, and the SQL-first database scaffolding commands.
