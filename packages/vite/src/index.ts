@@ -7,6 +7,7 @@ import { matchRoute, sortRoutes } from "@malalang/router";
 
 export const MALALANG_ROUTES_ID = "virtual:malalang-routes";
 export const MALALANG_API_ROUTES_ID = "virtual:malalang-api-routes";
+export const MALALANG_SERVER_ENTRY_ID = "virtual:malalang-server-entry";
 const RESOLVED_ROUTES_ID = `\0${MALALANG_ROUTES_ID}`;
 const RESOLVED_API_ROUTES_ID = `\0${MALALANG_API_ROUTES_ID}`;
 const API_METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"] as const;
@@ -191,6 +192,7 @@ export function malalang(options: { appDir?: string } = {}): Plugin {
     resolveId(id) {
       if (id === MALALANG_ROUTES_ID) return RESOLVED_ROUTES_ID;
       if (id === MALALANG_API_ROUTES_ID) return RESOLVED_API_ROUTES_ID;
+      if (id === MALALANG_SERVER_ENTRY_ID) return RESOLVED_SERVER_ENTRY_ID;
     },
     async load(id) {
       if (id === RESOLVED_ROUTES_ID) {
@@ -212,6 +214,10 @@ export function malalang(options: { appDir?: string } = {}): Plugin {
         });
 
         return `${imports.join("\n")}\nexport const routes = [${entries.join(",\n")}];`;
+      }
+
+      if (id === RESOLVED_SERVER_ENTRY_ID) {
+        return `import { routes } from ${JSON.stringify(MALALANG_ROUTES_ID)};\\nimport { apiRoutes } from ${JSON.stringify(MALALANG_API_ROUTES_ID)};\\nexport { routes, apiRoutes };`;
       }
 
       if (id === RESOLVED_API_ROUTES_ID) {
