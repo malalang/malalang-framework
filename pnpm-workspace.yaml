@@ -1,6 +1,7 @@
 packages:
   - "apps/*"
-  - "packages/*"
+  - "packages/contracts"
+  - "packages/supabase"
   - "packages/config/*"
 
 catalog:
@@ -17,4 +18,5 @@ catalog:
   "supabase": "3.6.0"
   "typescript": "^5.9.3"
   "turbo": "^2.5.0"
+  "vitest": "^3.1.0"
   "zod": "^4.1.0"
