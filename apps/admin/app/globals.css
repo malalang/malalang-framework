@@ -96,7 +96,8 @@ h1 {
   gap: 1rem;
 }
 
-.card {
+.card,
+.login-card {
   padding: 1.5rem;
   border: 1px solid #e5e9f2;
   border-radius: 1rem;
@@ -111,6 +112,24 @@ h1 {
 .card span {
   color: #64748b;
   font-size: 0.8rem;
+}
+
+.login-shell {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.login-card {
+  width: min(100%, 480px);
+  padding: 2.25rem;
+  box-shadow: 0 24px 80px rgb(15 23 42 / 7%);
+}
+
+.login-card p:last-child {
+  color: #64748b;
+  line-height: 1.7;
 }
 
 @media (max-width: 720px) {
