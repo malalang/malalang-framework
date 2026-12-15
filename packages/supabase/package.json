@@ -20,6 +20,7 @@
     "@supabase/ssr": "catalog:",
     "@supabase/supabase-js": "catalog:",
     "@malalang/contracts": "workspace:*",
+    "next": "catalog:",
     "server-only": "catalog:"
   },
   "devDependencies": {
