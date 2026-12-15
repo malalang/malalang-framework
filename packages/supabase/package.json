@@ -1,0 +1,32 @@
+{
+  "name": "@malalang/supabase",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./client": "./src/client.ts",
+    "./server": "./src/server.ts",
+    "./session": "./src/session.ts",
+    "./auth": "./src/auth.ts",
+    "./supabaseType": "./src/supabaseType.ts",
+    "./Queries/README": "./src/Queries/README.md",
+    "./Mutations/README": "./src/Mutations/README.md"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "supabase:types": "supabase gen types typescript --local > src/supabaseType.ts",
+    "clean": "node -e \"require('node:fs').rmSync('.turbo',{recursive:true,force:true})\""
+  },
+  "dependencies": {
+    "@supabase/ssr": "catalog:",
+    "@supabase/supabase-js": "catalog:",
+    "@malalang/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@malalang/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "supabase": "catalog:",
+    "typescript": "catalog:"
+  }
+}
