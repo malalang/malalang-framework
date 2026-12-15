@@ -5,16 +5,31 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./action-result": { "types": "./src/action-result.ts", "default": "./src/action-result.ts" },
-    "./auth": { "types": "./src/auth.ts", "default": "./src/auth.ts" },
-    "./env": { "types": "./src/env.ts", "default": "./src/env.ts" }
+    "./action-result": {
+      "types": "./src/action-result.ts",
+      "default": "./src/action-result.ts"
+    },
+    "./auth": {
+      "types": "./src/auth.ts",
+      "default": "./src/auth.ts"
+    },
+    "./env": {
+      "types": "./src/env.ts",
+      "default": "./src/env.ts"
+    },
+    "./profile": {
+      "types": "./src/profile.ts",
+      "default": "./src/profile.ts"
+    }
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "clean": "node -e \"require('node:fs').rmSync('.turbo',{recursive:true,force:true})\""
   },
-  "dependencies": { "zod": "catalog:" },
+  "dependencies": {
+    "zod": "catalog:"
+  },
   "devDependencies": {
     "@malalang/tsconfig": "workspace:*",
     "@types/node": "catalog:",
