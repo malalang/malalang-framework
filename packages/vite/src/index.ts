@@ -197,7 +197,7 @@ export function malalang(options: { appDir?: string } = {}): Plugin {
       const file = id.split("?")[0] ?? id;
       if (!file.startsWith(`${appDir}${sep}`) || !/\.[cm]?[jt]sx?$/.test(file)) return null;
       assertValidModuleBoundary(code, file);
-      if (getModuleBoundary(code) === "client") clientBoundaryRoots.add(file);
+      if (getModuleBoundary(code) === "client") clientBoundaryRoots.add(id);
       return null;
     },
     generateBundle() {
