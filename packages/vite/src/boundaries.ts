@@ -76,6 +76,9 @@ export function getModuleBoundaryViolations(source: string): string[] {
   if (hasClientDirective && hasServerDirective) {
     violations.push('A module cannot declare both "use client" and "use server".');
   }
+  if (hasServerDirective) {
+    violations.push('"use server" modules are reserved; Server Actions are not implemented yet.');
+  }
 
   if (hasClientDirective) {
     for (const specifier of importedSpecifiers(source)) {
