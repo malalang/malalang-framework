@@ -193,7 +193,7 @@ export function malalang(options: { appDir?: string } = {}): Plugin {
     },
     transform(code, id) {
       const file = id.split("?")[0] ?? id;
-      if (!file.startsWith(`${appDir}${sep}`) || !/\\.[cm]?[jt]sx?$/.test(file)) return null;
+      if (!file.startsWith(`${appDir}${sep}`) || !/\.[cm]?[jt]sx?$/.test(file)) return null;
       assertValidModuleBoundary(code, file);
       return null;
     },
