@@ -9,7 +9,7 @@ It provides a consistent monorepo foundation for building and operating business
 - `apps/client` — customer-facing application.
 - `apps/admin` — independently deployable administration application. Its dashboard is the root route (`/`), not nested under an `/admin` URL.
 - `packages/contracts` — shared Zod schemas, inferred types, action results, and environment validation.
-- `packages/supabase` — centralized Supabase clients, session handling, auth guards, database queries, mutations, SQL, and generated database types.
+- `packages/supabase` — centralized Supabase clients, session handling, auth guards, database queries, mutations, migrations, and generated database types.
 - `packages/config/typescript` — shared strict TypeScript configurations.
 
 The original custom-runtime packages are retained in the repository as historical/experimental work, but are intentionally excluded from the active pnpm workspace while the platform migration proceeds.
@@ -55,11 +55,12 @@ Copy the relevant `.env.example` file to `.env.local` in each app and provide th
 
 The administrator sign-in page uses Supabase email/password authentication. Administrator access requires a trusted server-managed `app_metadata.role` claim set to `admin`; client-editable `user_metadata` is never used for authorization.
 
-The database package owns the SQL schema in `packages/supabase/sql/` and generated types in `packages/supabase/src/supabaseType.ts`. Once migrations are defined:
+The database package owns versioned SQL migrations in `packages/supabase/supabase/migrations/` and generated types in `packages/supabase/src/supabaseType.ts`. Database tests live in `packages/supabase/supabase/tests/database/`.
 
 ```bash
 pnpm db:start
 pnpm db:reset
+pnpm db:test
 pnpm gen:types
 ```
 
@@ -75,4 +76,4 @@ The implementation follows the private `malalang/architecture` standards reposit
 
 ## Migration status
 
-The Next.js workspace, client/admin shells, shared contracts, Supabase SSR clients, proxy session refresh, administrator sign-in foundation, and initial admin-role predicate are in place on the migration branch. The production database schema, full RLS policies, administrator provisioning, committed lockfile, and verified CI/build remain outstanding. Existing custom runtime code is not the active application framework.
+The Next.js workspace, client/admin shells, shared contracts, Supabase SSR clients, proxy session refresh, administrator sign-in foundation, admin-role predicate, and initial shared-profile RLS policies are in place on the migration branch. Versioned migrations and database security tests have been added but still require execution against local Supabase. Product-domain schema, generated database types, committed lockfile, and verified CI/build remain outstanding. Existing custom runtime code is not the active application framework.
