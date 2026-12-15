@@ -1,0 +1,17 @@
+{
+  "id": "nextjs-landing-page",
+  "version": "1.0.0",
+  "name": "Next.js Landing Page",
+  "description": "A minimal, independently deployable Next.js App Router landing page application.",
+  "framework": "Next.js App Router",
+  "files": [
+    "package.json",
+    "next.config.ts",
+    "tsconfig.json",
+    "next-env.d.ts",
+    "app/layout.tsx",
+    "app/page.tsx",
+    "app/globals.css",
+    "README.md"
+  ]
+}
