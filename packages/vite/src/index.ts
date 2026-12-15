@@ -319,7 +319,7 @@ export function malalang(options: MalalangPluginOptions = {}): Plugin {
       });
       if (violations.length) this.error("Invalid client dependency graph:\\n- " + violations.join("\\n- "));
       if (!isSsrBuild) {
-        const chunks = Object.values(bundle).filter((item): item is ClientOutputChunk => item.type === "chunk");
+        const chunks = Object.values(bundle).filter((item) => item.type === "chunk") as unknown as ClientOutputChunk[];
         const manifest = createClientReferenceManifest(clientBoundaryRoots, chunks, (id) => this.getModuleInfo(id)?.exports ?? []);
         this.emitFile({ type: "asset", fileName: "malalang-client-references.json", source: JSON.stringify(manifest, null, 2) });
       }
