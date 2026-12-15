@@ -6,8 +6,8 @@ import { Command } from "commander";
 import { createJiti } from "jiti";
 import { build, createServer } from "vite";
 import { resolveConfig, type MalalangConfig } from "@malalang/core";
-import { malalang, MALALANG_API_ROUTES_ID } from "@malalang/vite";
-import { createProductionServer, type ApiRouteDefinition } from "@malalang/server";
+import { malalang, MALALANG_SERVER_ENTRY_ID } from "@malalang/vite";
+import { createProductionServer, type ApiRouteDefinition, type RenderablePageRoute } from "@malalang/server";
 
 async function loadConfig(root: string): Promise<MalalangConfig> {
   const path = resolve(root, "malalang.config.ts");
@@ -47,7 +47,7 @@ program.command("build").description("Build client and API server").action(async
   await build({ configFile: false, root, plugins: [malalang({ appDir: config.appDir })],
     build: { outDir: resolve(outputDir, "client"), emptyOutDir: true } });
   await build({ configFile: false, root, plugins: [malalang({ appDir: config.appDir })],
-    build: { ssr: MALALANG_API_ROUTES_ID, outDir: resolve(outputDir, "server"), emptyOutDir: true,
+    build: { ssr: MALALANG_SERVER_ENTRY_ID, outDir: resolve(outputDir, "server"), emptyOutDir: true,
       rollupOptions: { output: { entryFileNames: "server.mjs", format: "es" } } } });
   console.log("Malalang production build created in", outputDir);
 });
