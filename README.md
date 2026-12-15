@@ -1,49 +1,55 @@
 # Malalang
 
-**A TypeScript-first full-stack application platform built on Next.js.**
+**Malalang is a TypeScript-first full-stack application platform built on Next.js.**
 
-Malalang standardizes how we build, secure, operate and deploy applications in a pnpm/Turborepo monorepo. Next.js App Router provides the application framework; Malalang provides the shared architecture and infrastructure around it.
+It provides a consistent monorepo foundation for building and operating business applications. Next.js is the application framework; Malalang owns the shared architecture, contracts, data-access conventions, security boundaries, and developer tooling.
 
-> Status: architecture transition in progress. The current repository still contains an experimental custom framework foundation. The new platform implementation is being introduced incrementally.
+## Workspace
 
-## Product direction
+- `apps/client` — customer-facing application.
+- `apps/admin` — independently deployable administration application. Its dashboard is the root route (`/`), not nested under an `/admin` URL.
+- `packages/contracts` — shared Zod schemas, inferred types, action results, and environment validation.
+- `packages/config/typescript` — shared strict TypeScript configurations.
+- `packages/*` — shared platform packages introduced only when they have a clear responsibility.
 
-- **Applications:** independently deployable `apps/client` and `apps/admin` Next.js applications.
-- **Shared contracts:** Zod schemas, inferred types, action results and environment validation.
-- **Database:** centralized provider package with generated types, read-only Queries and write-only Mutations.
-- **Security:** server-side sessions, explicit authorization guards, RLS and server-only secrets.
-- **Tooling:** pnpm workspaces, catalog-managed dependencies, Turborepo, strict TypeScript and Biome.
+The repository still contains the original custom-runtime packages. They are retained as historical/experimental work during migration and are not the production application framework.
 
-The canonical architecture standards live in the private [malalang/architecture](https://github.com/malalang/architecture) repository. See [Platform Architecture](./docs/PLATFORM-ARCHITECTURE.md) and [ADR 0003](./docs/decisions/0003-nextjs-platform-direction.md).
+## Technology
 
-## Monorepo layout
-
-```text
-apps/
-  client/                 # Public/customer Next.js application
-  admin/                  # Admin Next.js application
-packages/
-  contracts/              # Zod schemas and shared payload contracts
-  supabase/               # Database clients, types, Queries, Mutations, auth/session
-  config/                 # Biome, Next.js, Tailwind and TypeScript config
-  shared/                 # Optional framework-agnostic utilities
-  ai/                     # Optional shared AI integrations
-docs/
-```
-
-Optional packages are introduced only when they have a real use case. Admin UI components remain locally owned by `apps/admin` unless a proven cross-app need justifies a shared package.
-
-## Engineering rules
-
-- Next.js Server Components by default; Client Components only for browser interaction.
-- Database reads and writes go through the centralized provider package.
-- Privileged writes require server-side authorization before execution.
-- Zod validates untrusted inputs; TypeScript types are inferred from schemas.
-- Package APIs use explicit export allowlists; no barrel-only `index.ts` files.
-- Dependency versions are managed through pnpm catalogs.
-- Biome is the only formatter/linter; do not add ESLint or Prettier.
-- Do not claim a change is validated until its checks have actually run.
+- Next.js App Router and React Server Components.
+- TypeScript, pnpm workspaces, and Turborepo.
+- Zod for runtime validation and shared contracts.
+- Biome for formatting and linting.
+- Centralized data access and server-side authorization as platform standards.
 
 ## Development
 
-The workspace is in transition. Use the scripts and package instructions in the current root manifests; the target scripts and app commands will be finalized as the monorepo foundation lands.
+Requirements: Node.js 20.9+ and pnpm 10.
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Run checks:
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm build
+pnpm test
+```
+
+The client and admin apps can be started independently with `pnpm --filter @malalang/client dev` and `pnpm --filter @malalang/admin dev`.
+
+## Deployment
+
+Deploy `apps/client` and `apps/admin` as separate Vercel projects, each with its respective root directory and environment variables.
+
+## Architecture standards
+
+The implementation follows the private `malalang/architecture` standards repository. See [Platform Architecture](docs/PLATFORM-ARCHITECTURE.md) and [ADR 0003](docs/decisions/0003-nextjs-platform-direction.md).
+
+## Migration status
+
+The Next.js workspace and initial client/admin shells are being established incrementally. Existing custom runtime code is not being merged into the new application architecture. This migration remains in progress until the applications, contracts, data access, authentication, authorization, and deployment checks are implemented and validated.
