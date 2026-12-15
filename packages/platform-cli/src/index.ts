@@ -112,7 +112,7 @@ async function listApps(): Promise<void> {
   }
 }
 
-async function addApp(name: string, templateId: string): Promise<void> {
+async function addApp(name: string, templateId: string, packageScope: string): Promise<void> {
   assertSafeApplicationName(name);
   const destination = join(appRoot, name);
   const relative = `apps/${name}`;
@@ -132,7 +132,7 @@ async function addApp(name: string, templateId: string): Promise<void> {
       const current = await readFile(sourcePath, "utf8");
       const replaced = current
         .replaceAll("{{appName}}", name)
-        .replaceAll("{{packageName}}", `@product/${toPackageName(name)}`);
+        .replaceAll("{{packageName}}", `${packageScope}/${toPackageName(name)}`);
       await mkdir(dirname(targetPath), { recursive: true });
       await writeFile(targetPath, replaced, "utf8");
     }
@@ -143,7 +143,7 @@ async function addApp(name: string, templateId: string): Promise<void> {
 
   console.log(`Created ${relative} from template ${templateId}@${manifest.version}.`);
   console.log("The pnpm workspace already discovers apps/*; no workspace manifest edit was needed.");
-  console.log(`Next: pnpm --filter @product/${toPackageName(name)} dev`);
+  console.log(`Next: pnpm --filter ${packageScope}/${toPackageName(name)} dev`);
 }
 
 async function removeApp(name: string, yes: boolean): Promise<void> {
@@ -185,7 +185,7 @@ async function main(): Promise<void> {
       const config = await loadProjectConfig();
       const templateId = templateIndex >= 0 ? rest[templateIndex + 1] : config.templateDefaults?.application ?? "nextjs-landing-page";
       if (!templateId) throw new Error("Provide a template ID after --template.");
-      return addApp(name, templateId);
+      return addApp(name, templateId, config.packageScope ?? "@product");
     }
     if (action === "remove" && rest[0]) {
       return removeApp(rest[0], rest.includes("--yes") || rest.includes("-y"));
