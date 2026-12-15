@@ -10,6 +10,7 @@ export const MALALANG_API_ROUTES_ID = "virtual:malalang-api-routes";
 export const MALALANG_SERVER_ENTRY_ID = "virtual:malalang-server-entry";
 const RESOLVED_ROUTES_ID = `\0${MALALANG_ROUTES_ID}`;
 const RESOLVED_API_ROUTES_ID = `\0${MALALANG_API_ROUTES_ID}`;
+const RESOLVED_SERVER_ENTRY_ID = `\0${MALALANG_SERVER_ENTRY_ID}`;
 const API_METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"] as const;
 
 export interface DiscoveredRoute {
