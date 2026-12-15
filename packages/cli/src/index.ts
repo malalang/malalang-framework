@@ -6,7 +6,7 @@ import { Command } from "commander";
 import { createJiti } from "jiti";
 import { build, createServer } from "vite";
 import { resolveConfig, type MalalangConfig } from "@malalang/core";
-import { malalang, MALALANG_SERVER_ENTRY_ID, type ClientReferenceManifest } from "@malalang/vite";
+import { assertClientReferenceManifest, malalang, MALALANG_SERVER_ENTRY_ID, type ClientReferenceManifest } from "@malalang/vite";
 import { createProductionServer, type ApiRouteDefinition, type RenderablePageRoute } from "@malalang/server";
 
 async function loadConfig(root: string): Promise<MalalangConfig> {
@@ -46,7 +46,9 @@ program.command("build").description("Build browser and server application targe
   const outputDir = resolve(root, config.outDir);
   await build({ configFile: false, root, plugins: [malalang({ appDir: config.appDir })],
     build: { outDir: resolve(outputDir, "client"), emptyOutDir: true } });
-  const clientReferences = JSON.parse(await readFile(resolve(outputDir, "client", "malalang-client-references.json"), "utf8")) as ClientReferenceManifest;
+  const clientReferencesValue: unknown = JSON.parse(await readFile(resolve(outputDir, "client", "malalang-client-references.json"), "utf8"));
+  assertClientReferenceManifest(clientReferencesValue);
+  const clientReferences: ClientReferenceManifest = clientReferencesValue;
   await build({ configFile: false, root, plugins: [malalang({ appDir: config.appDir, clientReferences })],
     build: { ssr: MALALANG_SERVER_ENTRY_ID, outDir: resolve(outputDir, "server"), emptyOutDir: true,
       rollupOptions: { output: { entryFileNames: "server.mjs", format: "es" } } } });
@@ -59,10 +61,10 @@ program.command("start").description("Start production API and client server").o
     const outputDir = resolve(root, config.outDir);
     const serverEntry = pathToFileURL(resolve(outputDir, "server", "server.mjs")).href;
     const loaded = await import(serverEntry) as { apiRoutes?: ApiRouteDefinition[]; routes?: RenderablePageRoute[]; clientReferences?: ClientReferenceManifest };
-    if (!Array.isArray(loaded.apiRoutes) || !Array.isArray(loaded.routes) ||
-        loaded.clientReferences?.version !== 1 || !loaded.clientReferences.modules || !loaded.clientReferences.chunks) {
+    if (!Array.isArray(loaded.apiRoutes) || !Array.isArray(loaded.routes)) {
       throw new Error("Production application manifest is incomplete. Run malalang build again.");
     }
+    assertClientReferenceManifest(loaded.clientReferences);
     const server = createProductionServer({ routes: loaded.apiRoutes, pages: loaded.routes, staticDir: resolve(outputDir, "client") });
     server.listen(getPort(options.port, config.server.port), config.server.host, () => {
       const address = server.address();
