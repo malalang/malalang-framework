@@ -2,9 +2,10 @@
 
 import { failure, success, type ActionResult } from "@malalang/contracts/action-result";
 import { registerSchema } from "@malalang/contracts/auth";
+import { getServerEnv } from "@malalang/contracts/env";
 import { createClient } from "@malalang/supabase/server";
 
-export type RegisterActionState = ActionResult<{ redirectTo: string; message: string }> | null;
+export type RegisterActionState = ActionResult<{ redirectTo: string }> | null;
 
 export async function registerAction(
   _previousState: RegisterActionState,
@@ -30,21 +31,26 @@ export async function registerAction(
   }
 
   try {
+    const env = getServerEnv();
+    if (!env.NEXT_PUBLIC_APP_URL) {
+      return failure("APP_URL_NOT_CONFIGURED", "The account confirmation URL is not configured.");
+    }
+
     const supabase = await createClient();
     const { error } = await supabase.auth.signUp({
       email: parsed.data.email,
       password: parsed.data.password,
-      options: { data: { display_name: parsed.data.displayName } },
+      options: {
+        data: { display_name: parsed.data.displayName },
+        emailRedirectTo: new URL("/auth/callback", env.NEXT_PUBLIC_APP_URL).toString(),
+      },
     });
 
     if (error) {
       return failure("REGISTRATION_FAILED", "We could not create your account. Check your details or try again.");
     }
 
-    return success({
-      redirectTo: "/login?registered=1",
-      message: "Account created. If email confirmation is enabled, confirm your address before signing in.",
-    });
+    return success({ redirectTo: "/login?registered=1" });
   } catch {
     return failure("REGISTRATION_UNAVAILABLE", "Registration is temporarily unavailable.");
   }
