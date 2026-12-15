@@ -4,7 +4,7 @@ import type { RequestListener } from "node:http";
 import type { Plugin } from "vite";
 import { createNodeRequestListener, renderPageToString, type ApiRouteDefinition, type RenderablePageRoute } from "@malalang/server";
 import { matchRoute, sortRoutes } from "@malalang/router";
-import { assertValidModuleBoundary } from "./boundaries.js";
+import { assertValidModuleBoundary, getClientModuleGraphViolations, getModuleBoundary } from "./boundaries.js";
 
 export const MALALANG_ROUTES_ID = "virtual:malalang-routes";
 export const MALALANG_API_ROUTES_ID = "virtual:malalang-api-routes";
@@ -100,6 +100,7 @@ export function malalang(options: { appDir?: string } = {}): Plugin {
   let appDir = resolve(root, options.appDir ?? "src/app");
   let routes: DiscoveredRoute[] = [];
   let apiRoutes: DiscoveredApiRoute[] = [];
+  const clientBoundaryRoots = new Set<string>();
 
   async function refresh() {
     const [pages, layouts, apiFiles] = await Promise.all([
@@ -136,6 +137,7 @@ export function malalang(options: { appDir?: string } = {}): Plugin {
       appDir = resolve(root, options.appDir ?? "src/app");
     },
     async buildStart() {
+      clientBoundaryRoots.clear();
       await refresh();
     },
     configureServer(server) {
@@ -195,7 +197,15 @@ export function malalang(options: { appDir?: string } = {}): Plugin {
       const file = id.split("?")[0] ?? id;
       if (!file.startsWith(`${appDir}${sep}`) || !/\.[cm]?[jt]sx?$/.test(file)) return null;
       assertValidModuleBoundary(code, file);
+      if (getModuleBoundary(code) === "client") clientBoundaryRoots.add(file);
       return null;
+    },
+    generateBundle() {
+      const violations = getClientModuleGraphViolations(clientBoundaryRoots, (id) => {
+        const info = this.getModuleInfo(id);
+        return info ? { importedIds: [...info.importedIds], dynamicallyImportedIds: [...info.dynamicallyImportedIds] } : null;
+      });
+      if (violations.length) this.error("Invalid client dependency graph:\\n- " + violations.join("\\n- "));
     },
     resolveId(id) {
       if (id === MALALANG_ROUTES_ID) return RESOLVED_ROUTES_ID;
