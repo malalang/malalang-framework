@@ -1,0 +1,14 @@
+{
+  "name": "@malalang/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./action-result": { "types": "./src/action-result.ts", "default": "./src/action-result.ts" },
+    "./env": { "types": "./src/env.ts", "default": "./src/env.ts" }
+  },
+  "scripts": { "typecheck": "tsc --noEmit", "clean": "rimraf .turbo" },
+  "dependencies": { "zod": "catalog:" },
+  "devDependencies": { "@malalang/tsconfig": "workspace:*", "typescript": "catalog:" }
+}
