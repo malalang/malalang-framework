@@ -58,7 +58,7 @@ The product's SQL migrations, generated database types, RLS policies and storage
 
 ## CLI commands
 
-The initial application-management CLI is available in the migration branch through `pnpm malalang`. It currently supports the commands below and includes the `nextjs-landing-page` starter. The CLI source is `packages/platform-cli`; templates ship inside that package so the catalog is available when the CLI is distributed. The `MalalangConfigSchema` and `defineConfig` helper are exported from `@malalang/platform-cli/config`. `malalang.config.ts` can set `name` and `templateDefaults.application`; `app add` uses that template when `--template` is omitted. Applications are discovered from `apps/*`; adding or removing an app does not rewrite root configuration.
+The initial application-management CLI is available in the migration branch through `pnpm malalang`. It currently supports the commands below and includes the `nextjs-landing-page` starter. The CLI source is `packages/platform-cli`; templates ship inside that package so the catalog is available when the CLI is distributed. The `MalalangConfigSchema` and `defineConfig` helper are exported from `@malalang/platform-cli/config`. `malalang.config.ts` can set the project `name`, `packageScope` (for example `@acme`), and `templateDefaults.application`; `app add` uses that template when `--template` is omitted and creates package names under the configured scope. Applications are discovered from `apps/*`; adding or removing an app does not rewrite root configuration.
 
 The application-management interface is:
 
