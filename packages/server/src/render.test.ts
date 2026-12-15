@@ -1,6 +1,7 @@
 import { createElement } from "react";
+import { PassThrough } from "node:stream";
 import { describe, expect, it } from "vitest";
-import { renderPageToString, type LayoutComponent, type PageComponent } from "./render.js";
+import { renderPageToPipeableStream, renderPageToString, type LayoutComponent, type PageComponent } from "./render.js";
 
 const Page: PageComponent = ({ params }) =>
   createElement("main", null, `Hello ${params.name}`);
@@ -34,6 +35,25 @@ describe("renderPageToString", () => {
     expect(html).toContain('<section data-layout="dashboard">');
     expect(html).toContain("<main>Hello Ntsako</main>");
     expect(html.indexOf("<html>")).toBeLessThan(html.indexOf("<section"));
+  });
+
+  it("streams the page and nested layouts when React is ready", async () => {
+    const body = new PassThrough();
+    const chunks: Buffer[] = [];
+    body.on("data", (chunk: Buffer) => chunks.push(chunk));
+    const htmlPromise = new Promise<string>((resolve, reject) => {
+      body.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+      body.on("error", reject);
+    });
+
+    let stream!: ReturnType<typeof renderPageToPipeableStream>;
+    stream = renderPageToPipeableStream(
+      { id: "stream", path: "/stream", component: Page, layouts: [RootLayout] },
+      { params: { name: "Stream" }, searchParams: {} },
+      { onAllReady: () => stream.pipe(body), onShellError: (error) => body.destroy(error) },
+    );
+
+    expect(await htmlPromise).toContain("<main>Hello Stream</main>");
   });
 
   it("renders the page without requiring layouts", () => {
