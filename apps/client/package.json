@@ -13,7 +13,8 @@
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "@malalang/contracts": "workspace:*"
+    "@malalang/contracts": "workspace:*",
+    "@malalang/supabase": "workspace:*"
   },
   "devDependencies": {
     "@malalang/tsconfig": "workspace:*",
