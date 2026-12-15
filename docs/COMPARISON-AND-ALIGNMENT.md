@@ -42,6 +42,31 @@ The decision, compatibility policy, three-environment topology, migration plan, 
 
 Important compatibility constraint: React's framework-author APIs for RSC do not follow semver between React 19 minor versions. React, React DOM, and the RSC integration must therefore be pinned and tested as one exact compatibility set. No RSC runtime dependency has been enabled yet; the next code milestone is a minimal Vite compatibility spike and a generated-app end-to-end proof before replacing the existing SSR path.
 
+## Implementation progress — isolated React Flight compatibility spike (2026-12-15)
+
+An isolated workspace package, `packages/rsc-spike`, now exercises the official Vite RSC integration without changing the existing production framework runtime.
+
+Pinned spike compatibility set:
+
+- Vite `8.4.2`
+- React and React DOM `19.3.1`
+- `@vitejs/plugin-rsc` `0.5.41`
+- `@vitejs/plugin-react` `6.3.1`
+
+The spike includes:
+- Separate Vite `rsc`, `ssr`, and `client` build environments.
+- A server entry that renders a React tree with `renderToReadableStream` into an actual Flight stream.
+- A `"use client"` counter component, decoded through the plugin's client-reference machinery.
+- SSR Flight decoding with `createFromReadableStream` and HTML streaming with React DOM.
+- Browser Flight decoding and `hydrateRoot`.
+- Node development smoke tests for both document HTML and the `text/x-component` Flight endpoint.
+- A Playwright Chromium test that clicks the hydrated client component.
+- CI steps to install Chromium and execute the browser test.
+
+The spike deliberately uses Vite `8.4.2` while the current framework packages still target Vite `6.x`. This exposed an explicit production integration prerequisite: upgrade and validate the framework's Vite peer/dependency range before adopting the RSC plugin in `@malalang/vite` and the CLI. Do not treat the spike as a completed framework integration.
+
+The tests have been added to CI but have not yet been observed passing. The CI runner-assignment issue remains a validation blocker. Server Functions remain disabled.
+
 ## 1. Current Malalang baseline
 
 The framework currently has these packages:
