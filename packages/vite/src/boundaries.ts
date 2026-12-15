@@ -35,8 +35,8 @@ function isNodeBuiltin(specifier: string): boolean {
 function serverOnlyPackageForId(id: string): string | undefined {
   const normalized = id.replaceAll("\\", "/");
   for (const name of serverOnlyPackages) {
-    const escaped = name.replace(/[.*+?^${}()|[\\]\\]/g, "\\    if (normalized === name || normalized.startsWith(name + "/") || normalized.includes("/node_modules/" + name + "/") || normalized.includes("/node_modules/" + name)) return name;");
-    if (normalized === name || normalized.startsWith(name + "/") || new RegExp("(?:^|/)node_modules/" + escaped + "(?:/|$)").test(normalized)) return name;
+    const installedPackage = new RegExp("(?:^|/)node_modules/" + name + "(?:/|$)");
+    if (normalized === name || normalized.startsWith(name + "/") || installedPackage.test(normalized)) return name;
   }
   return undefined;
 }
