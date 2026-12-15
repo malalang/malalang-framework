@@ -1,6 +1,7 @@
 packages:
   - "apps/*"
   - "packages/contracts"
+  - "packages/platform-cli"
   - "packages/supabase"
   - "packages/config/*"
 
