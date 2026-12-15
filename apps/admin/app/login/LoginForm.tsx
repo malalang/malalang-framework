@@ -1,10 +1,11 @@
 "use client";
 
+import type { ActionResult } from "@malalang/contracts/action-result";
 import { useActionState } from "react";
 import { loginAction } from "./actions";
 
-const initialState = {
-  ok: false as const,
+const initialState: ActionResult<never> = {
+  ok: false,
   error: { code: "IDLE", message: "" },
 };
 
@@ -24,7 +25,9 @@ export function LoginForm() {
         minLength={8}
         required
       />
-      {state.error.code !== "IDLE" && <p className="form-error">{state.error.message}</p>}
+      {!state.ok && state.error.code !== "IDLE" && (
+        <p className="form-error">{state.error.message}</p>
+      )}
       <button type="submit" disabled={pending}>
         {pending ? "Signing in..." : "Sign in"}
       </button>
