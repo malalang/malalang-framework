@@ -13,12 +13,12 @@
 | Central environment validation | `packages/contracts/src/env.ts` | Partial | Server schema exists; validate app-specific required variables and browser-safe exposure. |
 | Central Supabase clients/session | `packages/supabase/src` | Implemented (scaffold) | Browser/server clients and Next.js proxy helper exist; integration test cookie refresh. |
 | Trusted admin authorization | `packages/supabase/src/auth.ts`, SQL | Partial | `app_metadata.role` guard and SQL predicate exist; provision admin and test RLS. |
-| Authenticated user guard | `packages/supabase/src/auth.ts` | In progress | Required for user-owned mutations; must never trust client-supplied user IDs. |
-| Read-only Queries | `packages/supabase/src/Queries/*` | Missing | Add typed read-only query modules; rely on RLS. |
-| Guarded Mutations | `packages/supabase/src/Mutations/*` | Partial | Profile update is user-scoped; every privileged/admin mutation must call `requireAdminUser()`. |
+| Authenticated user guard | `packages/supabase/src/auth.ts` | Implemented (guard only) | Guard returns the verified Auth user; apply it to self-service writes. |
+| Read-only Queries | `packages/supabase/src/Queries/*` | Missing | Add typed read-only query modules after real DB type generation. |
+| Guarded Mutations | `packages/supabase/src/Mutations/*` | Partial | No mutation module yet; profile update must be user-scoped and admin writes must call `requireAdminUser()`. |
 | Generated database types | `packages/supabase/src/supabaseType.ts` | Missing | Apply migrations locally and generate types from the actual schema; never hand-author generated types. |
-| Safe type generation | `packages/supabase/scripts/gen-types.mjs` | In progress | Generate to memory/temp and replace output only after CLI success. |
-| SQL migrations and RLS | `packages/supabase/sql/*` | Partial | Admin predicate and profiles migration exist; apply/reset and test locally. |
+| Safe type generation | `packages/supabase/scripts/gen-types.mjs` | Implemented (not run) | Atomic output replacement is committed; run against a local Supabase instance. |
+| SQL migrations and RLS | `packages/supabase/supabase/migrations/*` | Implemented (not run) | Versioned admin/profile migrations and pgTAP security tests exist; run `db reset` and `db test`. |
 | Storage upload boundary | Supabase package + app actions | Missing | Server-only authorization, content/size validation, ownership and bucket policy. |
 | Cache definitions | Supabase package / app query layer | Missing | Add cache tags/lifetimes only where there is a real cached query; test invalidation. |
 | Revalidation contract and endpoint | contracts + app route handlers | Missing | Validate secret, allowlisted tags/paths, and verify caller authorization. |
