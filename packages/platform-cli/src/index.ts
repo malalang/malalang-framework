@@ -12,7 +12,7 @@ type TemplateManifest = {
   files: string[];
 };
 
-const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const templateRoot = join(packageRoot, "templates");
 const projectRoot = process.cwd();
 const appRoot = join(projectRoot, "apps");
