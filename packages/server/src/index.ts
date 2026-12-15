@@ -169,10 +169,7 @@ export function createProductionServer(options: ProductionServerOptions): Server
 
         response.statusCode = 200;
         response.setHeader("content-type", "text/html; charset=utf-8");
-        response.setHeader("transfer-encoding", "chunked");
-        response.write(template.slice(0, markerIndex) + '<div id="root">');
 
-        let didStart = false;
         const body = new PassThrough();
         body.on("data", (chunk: Buffer) => response.write(chunk));
         body.on("end", () => response.end("</div>" + template.slice(markerIndex + marker.length)));
@@ -186,17 +183,12 @@ export function createProductionServer(options: ProductionServerOptions): Server
           { params: match.params, searchParams },
           {
             onShellReady() {
-              didStart = true;
+              response.write(template.slice(0, markerIndex) + '<div id="root">');
               stream.pipe(body);
             },
             onShellError() {
               if (!response.headersSent) sendJson(response, 500, { error: "Internal Server Error" });
               else response.destroy();
-            },
-            onError() {
-              if (!didStart && !response.headersSent) {
-                response.statusCode = 500;
-              }
             }
           },
         );
