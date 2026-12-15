@@ -41,7 +41,7 @@ program.command("dev").description("Start development server").option("-p, --por
     await server.listen(); server.printUrls();
   });
 
-program.command("build").description("Build client and API server").action(async () => {
+program.command("build").description("Build browser and server application targets").action(async () => {
   const root = process.cwd(); const config = resolveConfig(await loadConfig(root));
   const outputDir = resolve(root, config.outDir);
   await build({ configFile: false, root, plugins: [malalang({ appDir: config.appDir })],
