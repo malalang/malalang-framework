@@ -14,7 +14,7 @@ async function createProject(): Promise<string> {
   await mkdir(join(root, "packages", "supabase"), { recursive: true });
   await writeFile(
     join(root, "malalang.config.ts"),
-    'import { defineConfig } from "@malalang/platform-cli/config";\nexport default defineConfig({ name: "sample", packageScope: "@acme", templateDefaults: { application: "nextjs-landing-page" } });\n',
+    'export default { name: "sample", packageScope: "@acme", templateDefaults: { application: "nextjs-landing-page" } };\n',
   );
   await writeFile(join(root, "pnpm-workspace.yaml"), 'packages:\n  - "apps/*"\n  - "packages/*"\n');
   await writeFile(join(root, "packages", "supabase", "keep.txt"), "keep");
