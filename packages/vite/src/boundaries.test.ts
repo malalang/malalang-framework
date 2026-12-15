@@ -17,6 +17,13 @@ describe("module boundaries", () => {
       .toContain('Client modules cannot import Node.js builtin "node:fs".');
   });
 
+  it("rejects Node builtin subpaths and server-only package subpaths", () => {
+    expect(getModuleBoundaryViolations('"use client"; import "node:fs/promises";'))
+      .toContain('Client modules cannot import Node.js builtin "node:fs/promises".');
+    expect(getModuleBoundaryViolations('"use client"; import "@malalang/server/internal";'))
+      .toContain('Client modules cannot import server-only module "@malalang/server/internal".');
+  });
+
   it("rejects known server-only packages in client modules", () => {
     expect(getModuleBoundaryViolations('"use client"; import "server-only";'))
       .toContain('Client modules cannot import server-only module "server-only".');
