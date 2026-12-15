@@ -45,7 +45,10 @@ Run from the repository root:
 ```bash
 pnpm db:start
 pnpm db:reset
+pnpm db:test
 pnpm gen:types
 ```
 
-Committed schema belongs in `packages/supabase/sql/`. Generated types belong only in `src/supabaseType.ts`. The generator writes to a temporary file and replaces the existing type file only after the Supabase CLI succeeds with non-empty output. Run it after the local database has started and all migrations have been applied.
+Database tests live in `supabase/tests/database/` and are executed by `supabase test db`. They check the shared profile schema, grants, RLS activation, read policy, and Auth-user creation trigger.
+
+Committed schema belongs in `packages/supabase/sql/`. Generated types belong only in `src/supabaseType.ts`. The generator writes to a temporary file and replaces the existing type file only after the CLI succeeds with non-empty output. Run it after the local database has started and all migrations have been applied.
