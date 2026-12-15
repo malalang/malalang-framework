@@ -1,5 +1,5 @@
 import { renderToReadableStream } from "@vitejs/plugin-rsc/rsc/server";
-import { Root } from "../app/page.js";
+import { Root } from "../app/page.tsx";
 
 const RSC_SUFFIX = "_.rsc";
 
@@ -25,7 +25,7 @@ async function handleRequest(request: Request): Promise<Response> {
   }
 
   const ssrEntry = await import.meta.viteRsc.loadModule<
-    typeof import("./entry.ssr.js")
+    typeof import("./entry.ssr.tsx")
   >("ssr", "index");
   const htmlStream = await ssrEntry.renderHTML(flightStream);
 
