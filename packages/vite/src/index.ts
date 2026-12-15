@@ -320,8 +320,12 @@ export function malalang(options: MalalangPluginOptions = {}): Plugin {
         return `${imports.join("\n")}\nexport const routes = [${entries.join(",\n")}];`;
       }
 
+      if (id === RESOLVED_CLIENT_REFERENCES_ID) {
+        return `export const clientReferences = ${JSON.stringify(options.clientReferences ?? { version: 1, modules: {}, chunks: {} })};`;
+      }
+
       if (id === RESOLVED_SERVER_ENTRY_ID) {
-        return `import { routes } from ${JSON.stringify(MALALANG_ROUTES_ID)};\nimport { apiRoutes } from ${JSON.stringify(MALALANG_API_ROUTES_ID)};\nexport { routes, apiRoutes };`;
+        return `import { routes } from ${JSON.stringify(MALALANG_ROUTES_ID)};\nimport { apiRoutes } from ${JSON.stringify(MALALANG_API_ROUTES_ID)};\nimport { clientReferences } from ${JSON.stringify(MALALANG_CLIENT_REFERENCES_ID)};\nexport { routes, apiRoutes, clientReferences };`;
       }
 
       if (id === RESOLVED_API_ROUTES_ID) {
