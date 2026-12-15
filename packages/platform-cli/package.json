@@ -1,0 +1,36 @@
+{
+  "name": "@malalang/platform-cli",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    "./config": {
+      "types": "./dist/config.d.ts",
+      "import": "./dist/config.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "test": "pnpm build && vitest run",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "zod": "catalog:",
+    "jiti": "^2.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "templates",
+    "README.md"
+  ],
+  "bin": {
+    "malalang": "./bin/malalang.js"
+  }
+}

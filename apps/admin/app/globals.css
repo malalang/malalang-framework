@@ -1,0 +1,367 @@
+:root {
+  color-scheme: light;
+  --background: 220 33% 98%;
+  --foreground: 222 47% 11%;
+  --surface: 0 0% 100%;
+  --surface-muted: 220 25% 96%;
+  --border: 214 32% 91%;
+  --muted: 215 16% 47%;
+  --primary: 243 75% 59%;
+  --primary-hover: 244 58% 41%;
+  --primary-foreground: 0 0% 100%;
+  --danger: 0 72% 42%;
+  --focus: 226 100% 78%;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.7rem;
+  --radius-lg: 1rem;
+  --shadow-overlay: 0 24px 80px hsl(222 47% 11% / 7%);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: 222 47% 8%;
+  --foreground: 210 40% 96%;
+  --surface: 222 40% 12%;
+  --surface-muted: 222 32% 16%;
+  --border: 217 25% 25%;
+  --muted: 215 18% 68%;
+  --primary: 239 84% 72%;
+  --primary-hover: 239 84% 80%;
+  --primary-foreground: 222 47% 11%;
+  --danger: 0 75% 70%;
+  --focus: 226 100% 78%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+a {
+  color: hsl(var(--primary));
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid hsl(var(--focus));
+  outline-offset: 2px;
+}
+
+.shell {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: 250px minmax(0, 1fr);
+}
+
+.sidebar {
+  padding: 2rem 1.25rem;
+  border-right: 1px solid hsl(var(--border));
+  background: hsl(var(--surface));
+}
+
+.brand {
+  margin-bottom: 3rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+}
+
+.brand span {
+  color: hsl(var(--primary));
+}
+
+.side-label,
+.eyebrow {
+  color: hsl(var(--muted));
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.sidebar a {
+  display: block;
+  min-height: 44px;
+  margin-top: 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-md);
+  color: hsl(var(--primary-hover));
+  background: hsl(var(--primary) / 0.09);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.content {
+  min-width: 0;
+  padding: clamp(1.5rem, 5vw, 4rem);
+}
+
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+h1 {
+  margin: 0.5rem 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.05em;
+}
+
+.muted,
+.card p {
+  color: hsl(var(--muted));
+  line-height: 1.6;
+}
+
+.status {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid hsl(var(--primary) / 0.25);
+  border-radius: 999px;
+  color: hsl(var(--primary-hover));
+  background: hsl(var(--primary) / 0.08);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sign-out,
+.login-form button {
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: hsl(var(--primary-foreground));
+  background: hsl(var(--primary));
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.login-form button {
+  margin-top: 0.75rem;
+  padding: 0.85rem 1rem;
+}
+
+.sign-out:hover,
+.login-form button:hover {
+  background: hsl(var(--primary-hover));
+}
+
+.sign-out:disabled,
+.login-form button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 1rem;
+}
+
+.card,
+.login-card {
+  padding: 1.5rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-lg);
+  background: hsl(var(--surface));
+}
+
+.card h2 {
+  margin-top: 0;
+  font-size: 1.05rem;
+}
+
+.card span {
+  color: hsl(var(--muted));
+  font-size: 0.8rem;
+}
+
+.login-shell {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.login-card {
+  width: min(100%, 480px);
+  padding: 2.25rem;
+  box-shadow: var(--shadow-overlay);
+}
+
+.ui-empty-state p {
+  color: hsl(var(--muted));
+}
+
+.login-card > p:last-of-type {
+  color: hsl(var(--muted));
+  line-height: 1.7;
+}
+
+.login-form {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+}
+
+.login-form label {
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.login-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-sm);
+  color: hsl(var(--foreground));
+  background: hsl(var(--surface));
+  font: inherit;
+}
+
+.login-form input:focus {
+  border-color: hsl(var(--primary));
+}
+
+.form-error {
+  margin: 0.25rem 0;
+  color: hsl(var(--danger));
+  font-size: 0.875rem;
+}
+
+@media (max-width: 720px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    padding: 1rem 1.25rem;
+    border-right: 0;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+
+  .brand {
+    margin-bottom: 1rem;
+  }
+
+  header,
+  .header-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button,
+  input {
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  }
+}
+
+.ui-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.ui-page-header h1 {
+  margin: 0.5rem 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.05em;
+}
+
+.ui-page-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ui-card {
+  min-width: 0;
+  padding: 1.5rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-lg);
+  background: hsl(var(--surface));
+}
+
+.ui-card__title {
+  margin-top: 0;
+  font-size: 1.05rem;
+}
+
+.ui-card__description {
+  color: hsl(var(--muted));
+  line-height: 1.6;
+}
+
+.ui-empty-state {
+  padding: 2rem;
+  border: 1px dashed hsl(var(--border));
+  border-radius: var(--radius-lg);
+  background: hsl(var(--surface));
+  text-align: center;
+}
+
+.ui-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.ui-button--primary {
+  color: hsl(var(--primary-foreground));
+  background: hsl(var(--primary));
+}
+
+.ui-button--secondary {
+  border-color: hsl(var(--border));
+  color: hsl(var(--foreground));
+  background: hsl(var(--surface));
+}
+
+.ui-button--danger {
+  color: hsl(var(--primary-foreground));
+  background: hsl(var(--danger));
+}
+
+.ui-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}

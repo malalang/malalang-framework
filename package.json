@@ -1,26 +1,39 @@
 {
-  "name": "malalang-framework",
-  "version": "0.1.0",
+  "name": "malalang-platform",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.0.0",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.0.0"
   },
   "scripts": {
     "build": "turbo run build",
-    "dev": "pnpm build && node packages/cli/dist/index.js dev",
+    "dev": "turbo run dev",
+    "dev:client": "pnpm --filter @malalang/client dev",
+    "dev:admin": "pnpm --filter @malalang/admin dev",
     "typecheck": "turbo run typecheck",
+    "lint": "biome lint .",
+    "lint:fix": "biome lint --write .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
     "test": "turbo run test",
-    "clean": "turbo run clean"
+    "db:start": "pnpm --filter @malalang/supabase db:start",
+    "db:stop": "pnpm --filter @malalang/supabase db:stop",
+    "db:reset": "pnpm --filter @malalang/supabase db:reset",
+    "db:test": "pnpm --filter @malalang/supabase db:test",
+    "gen:types": "pnpm --filter @malalang/supabase supabase:types",
+    "clean": "turbo run clean",
+    "malalang": "pnpm --filter @malalang/platform-cli build && node packages/platform-cli/dist/index.js",
+    "test:cli:smoke": "node scripts/cli-smoke-test.mjs"
   },
   "devDependencies": {
-    "@types/node": "^22.15.0",
-    "@types/react": "^19.0.0",
-    "react": "^19.0.0",
-    "turbo": "^2.5.0",
-    "typescript": "^5.8.3",
-    "vite": "^6.3.0",
-    "vitest": "^3.1.0"
+    "@biomejs/biome": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:",
+    "@malalang/platform-cli": "workspace:*"
   }
 }

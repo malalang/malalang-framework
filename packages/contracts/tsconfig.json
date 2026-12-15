@@ -1,0 +1,9 @@
+{
+  "extends": "@malalang/tsconfig/base",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "declaration": true
+  },
+  "include": ["src/**/*.ts"]
+}
