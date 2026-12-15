@@ -11,9 +11,50 @@ It provides a consistent foundation for building and operating independent busin
 - `packages/contracts` — shared Zod schemas, inferred types, action results, and environment validation.
 - `packages/supabase` — reusable Supabase client/session/auth integration plus migrations and generated types for the Malalang platform database.
 - `packages/config/typescript` — shared strict TypeScript configurations.
-- `packages/cli` — planned application generator and database CLI.
+- `packages/cli` — CLI foundation; the Next.js app/template management and database workflows are being implemented.
 
 The original custom-runtime packages are retained as historical/experimental work and are excluded from the active pnpm workspace.
+
+## Generated application model
+
+Generated products place real applications directly inside `apps/`. The standard starting point is `apps/client` and `apps/admin`; optional applications are added when required:
+
+```text
+my-application/
+├── apps/
+│   ├── client/
+│   ├── admin/
+│   └── landingPage/       # optional
+├── packages/
+│   ├── supabase/
+│   ├── contracts/
+│   ├── shared/
+│   ├── config/
+│   └── ui/                # optional
+├── supabase/
+│   ├── migrations/
+│   └── tests/
+├── .env.example
+├── malalang.config.ts
+├── package.json
+├── pnpm-workspace.yaml
+└── turbo.json
+```
+
+There is no `apps/template` directory. A template is a reusable starter blueprint in the framework's template catalog; the CLI uses it to create a real application such as `apps/landingPage`. Applications are independently deployable and share code through explicit workspace packages, never by importing sibling app internals.
+
+Target CLI commands:
+
+```bash
+pnpm malalang app add landingPage
+pnpm malalang app add storefront --template nextjs-storefront
+pnpm malalang app list
+pnpm malalang app remove landingPage
+pnpm malalang template list
+pnpm malalang template info nextjs-storefront
+```
+
+See [Applications and Templates](docs/APPLICATIONS-AND-TEMPLATES.md) and [ADR 0006](docs/decisions/0006-application-and-template-model.md) for the rules, safety requirements and template contract.
 
 ## Technology
 
@@ -54,18 +95,18 @@ pnpm build
 
 GitLab CI is the planned validation and SQL deployment path. Vercel builds/deploys the Next.js apps but does not replace unit tests, database tests or security review. Do not describe checks as passing unless they have actually run.
 
-## One Supabase project per application
+## One Supabase project per generated product
 
-**Each application uses one Supabase project for its business database, authentication and storage.**
+**A generated product uses one Supabase project for its business database, authentication and storage by default.**
 
 - Malalang's own platform apps use the Malalang platform Supabase project.
 - Each generated product uses its own independent Supabase project by default.
-- Within a product, business data and Supabase Auth are part of the same project. Do not provision a separate Supabase project just for authentication.
+- The product's client, admin and optional apps connect to that same project where required; do not provision a separate project for authentication or each app.
 - `packages/supabase` is reusable integration code. It reads the consuming app's environment and contains no hardcoded hosted credentials.
-- Each application owns its schema, SQL migration history, generated database types, RLS policies, Auth provider configuration and Storage buckets.
+- The product owns its schema, SQL migration history, generated database types, RLS policies, Auth provider configuration and Storage buckets.
 - The standard browser and cookie-backed server clients use the publishable key and verified user session. `SUPABASE_SECRET_KEY` is optional and server-only; normal business queries and mutations must use the user's scoped client and RLS.
 
-Each app configures its own:
+Each app configures only the environment variables it needs:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=
@@ -101,7 +142,7 @@ The CLI will create an editable timestamped SQL migration and editable Query/Mut
 
 Merge-request pipelines will validate code and SQL against an isolated local Supabase stack, apply migrations to a clean database, run pgTAP tests and verify generated types. They must not receive production credentials.
 
-A separate protected production-branch job will use protected GitLab CI variables and Supabase CLI to apply committed migrations to that application's Supabase project. Production migrations must never run for arbitrary branches or untrusted merge requests.
+A separate protected production-branch job will use protected GitLab CI variables and Supabase CLI to apply committed migrations to that product's Supabase project. Production migrations must never run for arbitrary branches or untrusted merge requests.
 
 ## Current platform database
 
@@ -120,12 +161,12 @@ These commands require Docker and a working local Supabase CLI environment.
 
 ## Deployment
 
-Deploy `apps/client` and `apps/admin` as separate Vercel projects. Both are Malalang platform applications and use the platform Supabase project. Each generated product is deployed independently with its own Supabase environment. GitLab owns the planned protected migration deployment to Supabase.
+Deploy `apps/client` and `apps/admin` as separate Vercel projects. Optional generated apps such as `landingPage` are also independently deployable. All apps belonging to one generated product use that product's Supabase project. GitLab owns the planned protected migration deployment to Supabase.
 
 ## Architecture standards
 
-The implementation follows the `malalang/architecture` standards repository. See [Platform Architecture](docs/PLATFORM-ARCHITECTURE.md), [ADR 0003](docs/decisions/0003-nextjs-platform-direction.md), [ADR 0004](docs/decisions/0004-supabase-project-ownership.md), [ADR 0005](docs/decisions/0005-sql-first-database-and-auth.md), and [Supabase package guide](packages/supabase/README.md).
+The implementation follows the `malalang/architecture` standards repository. See [Platform Architecture](docs/PLATFORM-ARCHITECTURE.md), [Applications and Templates](docs/APPLICATIONS-AND-TEMPLATES.md), [ADR 0003](docs/decisions/0003-nextjs-platform-direction.md), [ADR 0004](docs/decisions/0004-supabase-project-ownership.md), [ADR 0005](docs/decisions/0005-sql-first-database-and-auth.md), [ADR 0006](docs/decisions/0006-application-and-template-model.md), and [Supabase package guide](packages/supabase/README.md).
 
 ## Migration status
 
-The branch includes client registration/sign-in, an email-confirmation callback, protected account and admin routes, Supabase clients and initial platform SQL migrations/RLS tests. The current database type file remains a placeholder until local migrations are applied and type generation is run. The CLI, SQL-to-Query/Mutation generator, full customizable authentication package, GitLab Supabase deployment template, product generator, lockfile and verified production builds remain outstanding. Existing custom runtime code is not the active application framework.
+The branch includes client registration/sign-in, an email-confirmation callback, protected account and admin routes, Supabase clients and initial platform SQL migrations/RLS tests. The current database type file remains a placeholder until local migrations are applied and type generation is run. The Next.js app/template CLI, SQL-to-Query/Mutation generator, full customizable authentication package, GitLab Supabase deployment template, product generator, lockfile and verified production builds remain outstanding. Existing custom runtime code is not the active application framework.
