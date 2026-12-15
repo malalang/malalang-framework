@@ -9,9 +9,11 @@ import { assertValidModuleBoundary, getClientModuleGraphViolations, getModuleBou
 export const MALALANG_ROUTES_ID = "virtual:malalang-routes";
 export const MALALANG_API_ROUTES_ID = "virtual:malalang-api-routes";
 export const MALALANG_SERVER_ENTRY_ID = "virtual:malalang-server-entry";
+export const MALALANG_CLIENT_REFERENCES_ID = "virtual:malalang-client-references";
 const RESOLVED_ROUTES_ID = `\0${MALALANG_ROUTES_ID}`;
 const RESOLVED_API_ROUTES_ID = `\0${MALALANG_API_ROUTES_ID}`;
 const RESOLVED_SERVER_ENTRY_ID = `\0${MALALANG_SERVER_ENTRY_ID}`;
+const RESOLVED_CLIENT_REFERENCES_ID = `\0${MALALANG_CLIENT_REFERENCES_ID}`;
 const API_METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"] as const;
 
 export interface DiscoveredRoute {
@@ -19,6 +21,80 @@ export interface DiscoveredRoute {
   id: string;
   importPath: string;
   layoutPaths: string[];
+}
+
+export interface ClientModuleReference {
+  id: string;
+  name: string;
+  file: string;
+  exports: string[];
+  chunks: string[];
+  css: string[];
+  assets: string[];
+}
+
+export interface ClientReferenceManifest {
+  version: 1;
+  modules: Record<string, ClientModuleReference>;
+  chunks: Record<string, { imports: string[]; dynamicImports: string[]; css: string[]; assets: string[] }>;
+}
+
+interface ClientOutputChunk {
+  type: "chunk";
+  fileName: string;
+  name: string;
+  imports: string[];
+  dynamicImports: string[];
+  modules: Record<string, unknown>;
+  viteMetadata?: { importedCss: Set<string>; importedAssets: Set<string> };
+}
+
+export function createClientReferenceManifest(
+  clientEntries: Iterable<string>,
+  outputChunks: ClientOutputChunk[],
+  getModuleExports: (id: string) => string[] = () => [],
+): ClientReferenceManifest {
+  const chunks: ClientReferenceManifest["chunks"] = {};
+  const chunkByModule = new Map<string, ClientOutputChunk>();
+  for (const chunk of outputChunks) {
+    chunks[chunk.fileName] = {
+      imports: [...chunk.imports],
+      dynamicImports: [...chunk.dynamicImports],
+      css: [...(chunk.viteMetadata?.importedCss ?? [])].sort(),
+      assets: [...(chunk.viteMetadata?.importedAssets ?? [])].sort(),
+    };
+    for (const id of Object.keys(chunk.modules)) chunkByModule.set(id, chunk);
+  }
+
+  const modules: ClientReferenceManifest["modules"] = {};
+  for (const id of clientEntries) {
+    const owner = chunkByModule.get(id);
+    if (!owner) throw new Error(`Client boundary module was not emitted into a browser chunk: ${id}`);
+    const pending = [owner.fileName];
+    const visited = new Set<string>();
+    const css = new Set<string>();
+    const assets = new Set<string>();
+    while (pending.length) {
+      const file = pending.pop();
+      if (!file || visited.has(file)) continue;
+      visited.add(file);
+      const chunk = chunks[file];
+      if (!chunk) continue;
+      chunk.css.forEach((item) => css.add(item));
+      chunk.assets.forEach((item) => assets.add(item));
+      pending.push(...chunk.imports);
+    }
+    modules[id] = {
+      id,
+      name: owner.name,
+      file: owner.fileName,
+      exports: [...getModuleExports(id)].sort(),
+      chunks: [...visited],
+      css: [...css].sort(),
+      assets: [...assets].sort(),
+    };
+  }
+  return { version: 1, modules, chunks };
 }
 
 export interface DiscoveredApiRoute {
@@ -95,7 +171,9 @@ export function layoutsForPage(appDir: string, pageFile: string, layoutFiles: st
     .filter((file) => available.has(resolve(file)));
 }
 
-export function malalang(options: { appDir?: string } = {}): Plugin {
+export interface MalalangPluginOptions { appDir?: string; clientReferences?: ClientReferenceManifest; }
+
+export function malalang(options: MalalangPluginOptions = {}): Plugin {
   let root = process.cwd();
   let appDir = resolve(root, options.appDir ?? "src/app");
   let routes: DiscoveredRoute[] = [];
@@ -200,16 +278,22 @@ export function malalang(options: { appDir?: string } = {}): Plugin {
       if (getModuleBoundary(code) === "client") clientBoundaryRoots.add(id);
       return null;
     },
-    generateBundle() {
+    generateBundle(_outputOptions, bundle) {
       const violations = getClientModuleGraphViolations(clientBoundaryRoots, (id) => {
         const info = this.getModuleInfo(id);
         return info ? { importedIds: [...info.importedIds], dynamicallyImportedIds: [...info.dynamicallyImportedIds] } : null;
       });
       if (violations.length) this.error("Invalid client dependency graph:\\n- " + violations.join("\\n- "));
+      if (!this.environment.config.build.ssr) {
+        const chunks = Object.values(bundle).filter((item): item is ClientOutputChunk => item.type === "chunk");
+        const manifest = createClientReferenceManifest(clientBoundaryRoots, chunks, (id) => this.getModuleInfo(id)?.exports ?? []);
+        this.emitFile({ type: "asset", fileName: "malalang-client-references.json", source: JSON.stringify(manifest, null, 2) });
+      }
     },
     resolveId(id) {
       if (id === MALALANG_ROUTES_ID) return RESOLVED_ROUTES_ID;
       if (id === MALALANG_API_ROUTES_ID) return RESOLVED_API_ROUTES_ID;
+      if (id === MALALANG_CLIENT_REFERENCES_ID) return RESOLVED_CLIENT_REFERENCES_ID;
       if (id === MALALANG_SERVER_ENTRY_ID) return RESOLVED_SERVER_ENTRY_ID;
     },
     async load(id) {
