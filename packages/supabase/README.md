@@ -20,9 +20,21 @@ Centralized Supabase access for the Malalang workspace.
 
 ## Administrator role
 
-The initial guard checks the server-managed Supabase `app_metadata.role === "admin"` claim. It never trusts user-editable `user_metadata`. The SQL migration `sql/0001_admin_role.sql` defines the matching `public.is_admin()` predicate for future RLS policies.
+The administrator guard checks the server-managed Supabase `app_metadata.role === "admin"` claim. It never trusts user-editable `user_metadata`. The SQL migration `sql/0001_admin_role.sql` defines the matching `public.is_admin()` predicate for RLS policies.
 
-The initial migration does not create application tables or assign roles. Provision the first administrator through a trusted Supabase administrative process; never allow a browser client to set its own `app_metadata`.
+Provision the first administrator through a trusted Supabase administrative process; never allow a browser client to set its own `app_metadata`.
+
+## Shared profiles
+
+Migration `sql/0002_shared_profiles.sql` establishes the shared `public.profiles` identity table.
+
+- Auth users receive a profile automatically; existing users are backfilled.
+- Users can read their own profile and update only their own `display_name`.
+- Administrators can read all profiles through RLS.
+- Clients cannot create/delete profiles or alter identity keys, timestamps, or administrator roles.
+- Role assignments remain exclusively in trusted Auth `app_metadata`.
+
+The matching input contract is exported from `@malalang/contracts/profile`.
 
 ## Local database
 
@@ -34,4 +46,4 @@ pnpm db:reset
 pnpm gen:types
 ```
 
-Committed schema belongs in `packages/supabase/sql/`. Generated types belong only in `src/supabaseType.ts`. Type generation has not been run yet; it must be run after the local database is started and the SQL has been applied.
+Committed schema belongs in `packages/supabase/sql/`. Generated types belong only in `src/supabaseType.ts`. Type generation must be run after the local database is started and the migrations have been applied.
