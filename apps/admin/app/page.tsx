@@ -1,4 +1,5 @@
 import { requireAdminUser } from "@malalang/supabase/auth";
+import { signOutAction } from "./actions";
 import { forbidden, redirect } from "next/navigation";
 
 const areas = [
@@ -26,7 +27,12 @@ export default async function AdminHomePage() {
             <h1>Platform overview</h1>
             <p className="muted">Your central workspace for managing Malalang.</p>
           </div>
-          <span className="status">Foundation stage</span>
+          <div className="header-actions">
+            <span className="status">Foundation stage</span>
+            <form action={signOutAction}>
+              <button className="sign-out" type="submit">Sign out</button>
+            </form>
+          </div>
         </header>
         <div className="cards">
           {areas.map((area) => (
