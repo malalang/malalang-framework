@@ -21,6 +21,17 @@ The follow-up implementation is being developed in [PR #1](https://github.com/ma
 This is implementation progress, not a validated release. GitHub Actions currently terminates the validation job before assigning a runner (runner ID 0, zero executed steps), so build, typecheck, and tests have not run in CI. The PR remains draft; do not treat SSR as complete until CI and a generated-app production/hydration integration test pass.
 
 
+## Implementation progress — streaming and module boundaries (2026-12-15)
+
+The SSR foundation has been extended on `feat/react-ssr-foundation`:
+
+- React's Node streaming renderer is exposed as `renderPageToPipeableStream`.
+- The production HTML server now streams the rendered application shell into the document instead of buffering the complete page with `renderToString`.
+- The Vite integration validates application modules marked with `"use client"` and rejects direct imports of Node.js builtins, `server-only`, and `@malalang/server` (including subpaths).
+- Boundary parsing and streaming behavior have dedicated unit tests.
+
+These checks establish an initial boundary contract; they are not a complete compiler-enforced transitive server/client graph. The framework does not yet implement the React Flight protocol, Server Component serialization, client-reference manifests, Server Actions, route segment cache, prefetch protocol, static prerendering, or revalidation. Those remain explicit future milestones. The implementation still requires a successful full CI run and generated-app end-to-end validation before it can be considered stable.
+
 ## 1. Current Malalang baseline
 
 The framework currently has these packages:
