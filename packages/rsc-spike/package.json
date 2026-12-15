@@ -21,6 +21,7 @@
     "@vitejs/plugin-rsc": "0.5.41",
     "typescript": "5.8.3",
     "vite": "8.4.2",
-    "@playwright/test": "1.66.0"
+    "@playwright/test": "1.66.0",
+    "@types/node": "22.15.0"
   }
 }
