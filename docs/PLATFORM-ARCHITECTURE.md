@@ -57,7 +57,7 @@ Not every optional package must exist immediately. Create packages only when the
 ## 3. Dependency and workspace policy
 
 - pnpm workspaces define `apps/*` and the active `packages/*`.
-- Turborepo orchestrates build, typecheck, lint, format and tests.
+- Turborepo orchestrates build, dev, typecheck and tests.
 - Shared dependency versions are managed through the pnpm `catalog:` in `pnpm-workspace.yaml`.
 - Next.js apps declare Next.js and React dependencies explicitly and use a compatible, pinned dependency set.
 - Every internal package has a clear package name and explicit `package.json` export allowlist.
@@ -85,13 +85,16 @@ Not every optional package must exist immediately. Create packages only when the
 - Declarative schema files and versioned migrations are different workflows. Do not place migration SQL only in `db.migrations.schema_paths`; that setting does not replace the migration directory used by `db reset`.
 - Generated database types are produced from the applied local schema and committed only after successful generation.
 
-## 6. Deployment model
+## 6. Deployment and validation without GitHub Actions
 
 - Deploy `apps/client` and `apps/admin` as separate Vercel projects with their respective root directories.
+- Vercel Git integration may create preview deployments for branches and production deployments from the configured production branch.
 - Each project gets only the environment variables it needs; secrets are server-only.
 - Shared packages are built from the same repository and lockfile.
 - Database schema and generated types are managed centrally in `packages/supabase`.
-- Require install, lint, typecheck, tests, production builds and deployment/runtime checks appropriate to each change.
+- GitHub Actions is not a required part of this repository's development or release process. Do not make pull requests depend on GitHub Actions checks.
+- Before pushing a change, run the applicable local checks: `pnpm install`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build`. Run `pnpm db:reset` and `pnpm db:test` for database changes.
+- Record validation results accurately. A Vercel build does not replace unit tests, database tests, or security review.
 
 ## 7. Historical custom runtime
 
@@ -104,7 +107,7 @@ The existing custom renderer, route engine and RSC compatibility spike are no lo
 3. Contracts: Zod validation, `ActionResult`, centralized environment schemas.
 4. Database: Supabase clients, auth guards, versioned migrations, generated types, Queries, Mutations and RLS tests.
 5. Operational services: storage, revalidation, cache definitions and audit logging only as explicit, tested modules.
-6. Production hardening: CI, independent Vercel projects, environment audits and runtime verification.
+6. Production hardening: independent Vercel projects, environment audits and runtime verification.
 
 Do not combine all stages into one large migration. Each stage must leave the repository installable and type-safe.
 
@@ -119,7 +122,8 @@ Do not combine all stages into one large migration. Each stage must leave the re
 - No app imports another app's source.
 - No database access bypasses the centralized provider package.
 - No privileged mutation can execute without server-side authorization.
-- CI installs from the committed lockfile and runs lint, typecheck, tests and builds.
+- Local lint, typecheck, tests and production builds have been run successfully for the release candidate.
+- Database migrations and RLS tests have been run successfully for database changes.
 
 ## 10. Non-goals
 
