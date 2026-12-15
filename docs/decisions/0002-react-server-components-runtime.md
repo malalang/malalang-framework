@@ -1,6 +1,6 @@
 # ADR 0002: React Server Components runtime integration
 
-- **Status:** Accepted for an implementation spike; production adoption is gated
+- **Status:** Compatibility spike implemented; production adoption is gated
 - **Date:** 2026-12-15
 - **Owners:** Malalang framework maintainers
 
@@ -14,7 +14,7 @@ React documents that the public Server Component model is stable in React 19, bu
 
 ## Decision
 
-Use **`@vitejs/plugin-rsc` as the initial Vite RSC compiler/runtime integration**, behind Malalang-owned route, request, response, and CLI contracts.
+Use **`@vitejs/plugin-rsc` as the initial Vite RSC compiler/runtime integration**, behind Malalang-owned route, request, response, and CLI contracts. A separate workspace package now contains a pinned compatibility spike using Vite `8.4.2`, React/React DOM `19.3.1`, `@vitejs/plugin-rsc` `0.5.41`, and `@vitejs/plugin-react` `6.3.1`.
 
 The plugin provides the currently missing infrastructure:
 
@@ -64,7 +64,7 @@ The existing production server must be extended to dispatch these request types 
 
 ## Acceptance criteria
 
-The RSC integration is not complete until all of the following pass:
+The RSC integration is not complete until all of the following pass. The isolated spike is only the first compatibility proof; it is not yet a generated Malalang application or production server integration:
 
 1. A generated Malalang app builds distinct RSC, SSR, and browser targets from the same route tree.
 2. A Server Component can import a server-only module and render its result without that module entering the browser output.
