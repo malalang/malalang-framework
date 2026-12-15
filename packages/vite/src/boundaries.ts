@@ -1,3 +1,5 @@
+import { builtinModules } from "node:module";
+
 export type ModuleBoundary = "client" | "server" | "shared";
 
 function readDirectivePrologue(source: string): string[] {
@@ -25,7 +27,7 @@ function readDirectivePrologue(source: string): string[] {
 }
 
 const serverOnlyPackages = new Set(["server-only", "@malalang/server"]);
-const nodeBuiltins = new Set(["assert", "async_hooks", "buffer", "child_process", "cluster", "console", "crypto", "dgram", "diagnostics_channel", "dns", "domain", "events", "fs", "http", "http2", "https", "inspector", "module", "net", "os", "path", "perf_hooks", "process", "punycode", "querystring", "readline", "repl", "stream", "string_decoder", "sys", "timers", "tls", "trace_events", "test", "tty", "url", "util", "v8", "vm", "wasi", "worker_threads", "zlib"]);
+const nodeBuiltins = new Set(builtinModules.map((name) => name.replace(/^node:/, "").split("/")[0] ?? ""));
 
 function isNodeBuiltin(specifier: string): boolean {
   const name = (specifier.startsWith("node:") ? specifier.slice(5) : specifier).split("/")[0] ?? "";
