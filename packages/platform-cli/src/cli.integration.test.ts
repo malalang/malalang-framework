@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 const cliPath = new URL("../dist/index.js", import.meta.url);
 const projects: string[] = [];
@@ -28,10 +28,6 @@ function runCli(cwd: string, args: string[], input?: string) {
     input,
   });
 }
-
-beforeAll(() => {
-  // The package test script builds the CLI before Vitest starts.
-});
 
 afterEach(async () => {
   await Promise.all(projects.splice(0).map((path) => rm(path, { recursive: true, force: true })));
