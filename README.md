@@ -11,9 +11,8 @@ It provides a consistent monorepo foundation for building and operating business
 - `packages/contracts` — shared Zod schemas, inferred types, action results, and environment validation.
 - `packages/supabase` — centralized Supabase clients, session handling, auth guards, database queries, mutations, SQL, and generated database types.
 - `packages/config/typescript` — shared strict TypeScript configurations.
-- `packages/*` — shared platform packages introduced only when they have a clear responsibility.
 
-The repository still contains the original custom-runtime packages. They are retained as historical/experimental work during migration and are not the production application framework.
+The original custom-runtime packages are retained in the repository as historical/experimental work, but are intentionally excluded from the active pnpm workspace while the platform migration proceeds.
 
 ## Technology
 
@@ -32,6 +31,15 @@ pnpm install
 pnpm dev
 ```
 
+The client runs at `http://localhost:3000`; the admin app runs at `http://localhost:3001`.
+
+Run one application independently:
+
+```bash
+pnpm dev:client
+pnpm dev:admin
+```
+
 Run checks:
 
 ```bash
@@ -39,13 +47,6 @@ pnpm lint
 pnpm typecheck
 pnpm build
 pnpm test
-```
-
-Run one application independently:
-
-```bash
-pnpm --filter @malalang/client dev
-pnpm --filter @malalang/admin dev
 ```
 
 ## Supabase setup
@@ -74,4 +75,4 @@ The implementation follows the private `malalang/architecture` standards reposit
 
 ## Migration status
 
-The Next.js workspace, initial client/admin shells, shared contracts, Supabase SSR clients, proxy session refresh, and administrator sign-in foundation are being established incrementally. The production database schema, RLS policies, administrator provisioning, lockfile, and verified CI/build remain outstanding. Existing custom runtime code is not being merged into the new application architecture.
+The Next.js workspace, client/admin shells, shared contracts, Supabase SSR clients, proxy session refresh, administrator sign-in foundation, and initial admin-role predicate are in place on the migration branch. The production database schema, full RLS policies, administrator provisioning, committed lockfile, and verified CI/build remain outstanding. Existing custom runtime code is not the active application framework.
