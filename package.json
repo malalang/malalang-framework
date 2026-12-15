@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.0.0",
-  "engines": { "node": ">=22.0.0" },
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
@@ -21,7 +23,8 @@
     "db:reset": "pnpm --filter @malalang/supabase db:reset",
     "db:test": "pnpm --filter @malalang/supabase db:test",
     "gen:types": "pnpm --filter @malalang/supabase supabase:types",
-    "clean": "turbo run clean"
+    "clean": "turbo run clean",
+    "malang": "pnpm --filter @malalang/platform-cli build && node packages/platform-cli/dist/index.js"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
