@@ -23,5 +23,9 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "typescript": "catalog:"
-  }
+  },
+  "files": [
+    "dist",
+    "templates"
+  ]
 }
