@@ -2,6 +2,9 @@ import { requireAdminUser } from "@malalang/supabase/auth";
 import { forbidden, redirect } from "next/navigation";
 import { SignOutButton } from "./SignOutButton";
 
+// Authentication depends on request cookies; this page must never be prerendered.
+export const dynamic = "force-dynamic";
+
 const areas = [
   { title: "Application control", description: "Manage platform configuration and services." },
   { title: "People and access", description: "A secure foundation for roles and permissions." },
