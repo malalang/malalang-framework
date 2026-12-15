@@ -14,6 +14,9 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "supabase:types": "supabase gen types typescript --local > src/supabaseType.ts",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
     "clean": "node -e \"require('node:fs').rmSync('.turbo',{recursive:true,force:true})\""
   },
   "dependencies": {
