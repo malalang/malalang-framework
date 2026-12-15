@@ -19,7 +19,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "jiti": "^2.4.2"
   },
   "devDependencies": {
     "@types/node": "catalog:",
