@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
-import { dirname, isAbsolute, join, resolve, sep } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertSafeApplicationName, resolveTemplateFile, toPackageName } from "./safety.js";
 
 type TemplateManifest = {
   id: string;
@@ -32,22 +33,6 @@ Examples:
   malalang app add storefront --template nextjs-landing-page
 `);
   process.exit(0);
-}
-
-function toPackageName(name: string): string {
-  return name
-    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-    .replace(/_/g, "-")
-    .toLowerCase();
-}
-
-function validateAppName(name: string): void {
-  if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(name)) {
-    throw new Error("Application names must start with a letter and contain only letters, numbers, hyphens or underscores.");
-  }
-  if (["node_modules", "src", "dist", "test", "tests"].includes(name.toLowerCase())) {
-    throw new Error(`"${name}" is a reserved application name.`);
-  }
 }
 
 async function readManifest(id: string): Promise<TemplateManifest> {
@@ -114,7 +99,7 @@ async function listApps(): Promise<void> {
 }
 
 async function addApp(name: string, templateId: string): Promise<void> {
-  validateAppName(name);
+  assertSafeApplicationName(name);
   const destination = join(appRoot, name);
   const relative = `apps/${name}`;
   const manifest = await readManifest(templateId);
@@ -129,14 +114,7 @@ async function addApp(name: string, templateId: string): Promise<void> {
   try {
     await mkdir(destination, { recursive: false });
     for (const file of manifest.files) {
-      if (isAbsolute(file) || file.split(/[\\\\/]/).includes("..")) {
-        throw new Error(`Template contains an unsafe file path: ${file}`);
-      }
-      const sourcePath = resolve(templateDirectory, file);
-      const targetPath = resolve(destination, file);
-      if (!targetPath.startsWith(destination + sep)) {
-        throw new Error(`Template file escapes the application directory: ${file}`);
-      }
+      const { sourcePath, targetPath } = resolveTemplateFile(templateDirectory, destination, file);
       const current = await readFile(sourcePath, "utf8");
       const replaced = current
         .replaceAll("{{appName}}", name)
