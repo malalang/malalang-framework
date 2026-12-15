@@ -16,10 +16,11 @@
       "node",
       "vite/client",
       "@vitejs/plugin-rsc/types"
-    ]
+    ],
+    "allowImportingTsExtensions": true
   },
   "include": [
     "src",
     "vite.config.ts"
   ]
-}
+}\n
