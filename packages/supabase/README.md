@@ -22,13 +22,13 @@ Centralized Supabase access for the Malalang workspace.
 
 ## Administrator role
 
-The administrator guard checks the server-managed Supabase `app_metadata.role === "admin"` claim. It never trusts user-editable `user_metadata`. The SQL migration `sql/0001_admin_role.sql` defines the matching `public.is_admin()` predicate for RLS policies.
+The server guard checks the server-managed Supabase `app_metadata.role === "admin"` claim. It never trusts user-editable `user_metadata`. Migration `supabase/migrations/20261215000000_admin_role.sql` defines the matching `public.is_admin()` predicate for RLS policies.
 
 Provision the first administrator through a trusted Supabase administrative process; never allow a browser client to set its own `app_metadata`.
 
 ## Shared profiles
 
-Migration `sql/0002_shared_profiles.sql` establishes the shared `public.profiles` identity table.
+Migration `supabase/migrations/20261215000001_shared_profiles.sql` establishes the shared `public.profiles` identity table.
 
 - Auth users receive a profile automatically; existing users are backfilled.
 - Users can read their own profile and update only their own `display_name`.
@@ -38,7 +38,7 @@ Migration `sql/0002_shared_profiles.sql` establishes the shared `public.profiles
 
 The matching input contract is exported from `@malalang/contracts/profile`.
 
-## Local database and generated types
+## Local database, tests and generated types
 
 Run from the repository root:
 
@@ -49,6 +49,6 @@ pnpm db:test
 pnpm gen:types
 ```
 
-Database tests live in `supabase/tests/database/` and are executed by `supabase test db`. They check the shared profile schema, grants, RLS activation, read policy, and Auth-user creation trigger.
+Versioned schema changes belong in `packages/supabase/supabase/migrations/`. Supabase CLI applies these migration files during `db reset` and `db push`. Database tests live in `supabase/tests/database/` and are executed by `supabase test db`; they check profile schema, grants, RLS activation, read policy and the Auth-user creation trigger.
 
-Committed schema belongs in `packages/supabase/sql/`. Generated types belong only in `src/supabaseType.ts`. The generator writes to a temporary file and replaces the existing type file only after the CLI succeeds with non-empty output. Run it after the local database has started and all migrations have been applied.
+Generated types belong only in `src/supabaseType.ts`. The generator writes to a temporary file and replaces the existing type file only after the CLI succeeds with non-empty output. Run it after the local database has started and all migrations have been applied.
