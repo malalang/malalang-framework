@@ -133,7 +133,7 @@ async function addApp(name: string, templateId: string): Promise<void> {
 }
 
 async function removeApp(name: string, yes: boolean): Promise<void> {
-  validateAppName(name);
+  assertSafeApplicationName(name);
   const target = join(appRoot, name);
   if (!(await stat(target).then((value) => value.isDirectory()).catch(() => false))) {
     throw new Error(`Application apps/${name} does not exist.`);
