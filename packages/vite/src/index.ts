@@ -56,7 +56,7 @@ export function createClientReferenceManifest(
 ): ClientReferenceManifest {
   const chunks: ClientReferenceManifest["chunks"] = {};
   const chunkByModule = new Map<string, ClientOutputChunk>();
-  for (const chunk of outputChunks) {
+  for (const chunk of [...outputChunks].sort((a, b) => a.fileName.localeCompare(b.fileName))) {
     chunks[chunk.fileName] = {
       imports: [...chunk.imports],
       dynamicImports: [...chunk.dynamicImports],
@@ -67,7 +67,7 @@ export function createClientReferenceManifest(
   }
 
   const modules: ClientReferenceManifest["modules"] = {};
-  for (const id of clientEntries) {
+  for (const id of [...clientEntries].sort((a, b) => a.localeCompare(b))) {
     const owner = chunkByModule.get(id);
     if (!owner) throw new Error(`Client boundary module was not emitted into a browser chunk: ${id}`);
     const pending = [owner.fileName];
