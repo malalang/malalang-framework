@@ -7,6 +7,20 @@
 
 This is an architectural comparison, not a claim of feature parity. Next.js is a mature framework with a large compiler, runtime, protocol, and adapter ecosystem. Malalang is an early framework foundation and should adopt the useful architectural principles without copying Next.js internals or promising parity prematurely.
 
+## Implementation progress — SSR foundation (2026-12-15)
+
+The follow-up implementation is being developed in [PR #1](https://github.com/malalang/malalang-framework/pull/1), on `feat/react-ssr-foundation`. The branch now contains:
+
+- A shared React page-rendering primitive with root-to-leaf nested layout composition.
+- Development SSR middleware using Vite's SSR module loader and the existing file-system route manifest.
+- A unified virtual production entry that exports page and API route manifests.
+- Production HTML rendering for matched page routes, including dynamic params and search params.
+- A generated browser entry that hydrates the server markup and passes URL search params to page components.
+- Unit and server integration tests for the renderer and development/production SSR paths.
+
+This is implementation progress, not a validated release. GitHub Actions currently terminates the validation job before assigning a runner (runner ID 0, zero executed steps), so build, typecheck, and tests have not run in CI. The PR remains draft; do not treat SSR as complete until CI and a generated-app production/hydration integration test pass.
+
+
 ## 1. Current Malalang baseline
 
 The framework currently has these packages:
