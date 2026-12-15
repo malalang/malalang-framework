@@ -57,9 +57,9 @@ program.command("start").description("Start production API and client server").o
     const root = process.cwd(); const config = resolveConfig(await loadConfig(root));
     const outputDir = resolve(root, config.outDir);
     const serverEntry = pathToFileURL(resolve(outputDir, "server", "server.mjs")).href;
-    const loaded = await import(serverEntry) as { apiRoutes?: ApiRouteDefinition[] };
-    if (!Array.isArray(loaded.apiRoutes)) throw new Error("Production API route manifest is missing. Run malalang build first.");
-    const server = createProductionServer({ routes: loaded.apiRoutes, staticDir: resolve(outputDir, "client") });
+    const loaded = await import(serverEntry) as { apiRoutes?: ApiRouteDefinition[]; routes?: RenderablePageRoute[] };
+    if (!Array.isArray(loaded.apiRoutes) || !Array.isArray(loaded.routes)) throw new Error("Production application manifest is missing. Run malalang build first.");
+    const server = createProductionServer({ routes: loaded.apiRoutes, pages: loaded.routes, staticDir: resolve(outputDir, "client") });
     server.listen(getPort(options.port, config.server.port), config.server.host, () => {
       const address = server.address();
       const port = typeof address === "object" && address ? address.port : config.server.port;
