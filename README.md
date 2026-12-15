@@ -43,7 +43,7 @@ my-application/
 
 There is no `apps/template` directory. A template is a reusable starter blueprint in the framework's template catalog; the CLI uses it to create a real application such as `apps/landingPage`. Applications are independently deployable and share code through explicit workspace packages, never by importing sibling app internals.
 
-Target CLI commands:
+Available CLI commands (initial implementation):
 
 ```bash
 pnpm malalang app add landingPage
@@ -51,10 +51,10 @@ pnpm malalang app add storefront --template nextjs-storefront
 pnpm malalang app list
 pnpm malalang app remove landingPage
 pnpm malalang template list
-pnpm malalang template info nextjs-storefront
+pnpm malalang template info nextjs-landing-page
 ```
 
-See [Applications and Templates](docs/APPLICATIONS-AND-TEMPLATES.md) and [ADR 0006](docs/decisions/0006-application-and-template-model.md) for the rules, safety requirements and template contract.
+See [Applications and Templates](docs/APPLICATIONS-AND-TEMPLATES.md) and [ADR 0006](docs/decisions/0006-application-and-template-model.md) for the rules, safety requirements and template contract. The initial CLI includes a bundled `nextjs-landing-page` template. Run `pnpm malalang template list` to inspect the installed catalog.
 
 ## Technology
 
