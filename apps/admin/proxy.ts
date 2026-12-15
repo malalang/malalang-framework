@@ -2,14 +2,14 @@ import { createSupabaseProxyClient } from "@malalang/supabase/session";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function proxy(request: NextRequest) {
-  const { supabase, response } = createSupabaseProxyClient(request);
+  const { supabase, getResponse } = createSupabaseProxyClient(request);
   const pathname = request.nextUrl.pathname;
+  const { data } = await supabase.auth.getUser();
+  const response = getResponse();
 
   if (pathname === "/login" || pathname === "/unauthorized") {
     return response;
   }
-
-  const { data } = await supabase.auth.getUser();
 
   let redirectPath: string | null = null;
   if (!data.user) {
