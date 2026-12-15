@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Card } from "../../components/ui/card";
 
 export const metadata: Metadata = {
   title: "Overview | Malalang Admin",
@@ -15,11 +16,9 @@ export default function AdminHomePage() {
   return (
     <div className="cards">
       {areas.map((area) => (
-        <article className="card" key={area.title}>
-          <h2>{area.title}</h2>
-          <p>{area.description}</p>
+        <Card key={area.title} title={area.title} description={area.description}>
           <span>Module under development</span>
-        </article>
+        </Card>
       ))}
     </div>
   );
