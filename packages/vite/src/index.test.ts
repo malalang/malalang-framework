@@ -7,7 +7,8 @@ import {
   discoverLayouts,
   discoverPages,
   fileToRoutePath,
-  layoutsForPage
+  layoutsForPage,
+  createClientReferenceManifest
 } from "./index.js";
 
 let root = "";
@@ -88,5 +89,25 @@ describe("file discovery", () => {
     expect(await discoverPages(missing)).toEqual([]);
     expect(await discoverLayouts(missing)).toEqual([]);
     expect(await discoverApiRoutes(missing)).toEqual([]);
+  });
+});
+
+
+describe("client reference manifest", () => {
+  it("maps client boundary modules to browser chunks and their static assets", () => {
+    const manifest = createClientReferenceManifest(["/app/button.tsx"], [
+      { type: "chunk", fileName: "assets/button.js", name: "button", imports: ["assets/vendor.js"], dynamicImports: [], modules: { "/app/button.tsx": {} }, viteMetadata: { importedCss: new Set(["assets/button.css"]), importedAssets: new Set(["assets/icon.svg"]) } },
+      { type: "chunk", fileName: "assets/vendor.js", name: "vendor", imports: [], dynamicImports: [], modules: { "/node_modules/react/index.js": {} }, viteMetadata: { importedCss: new Set(), importedAssets: new Set() } }
+    ], () => ["default", "Button"]);
+    expect(manifest.version).toBe(1);
+    expect(manifest.modules["/app/button.tsx"]).toEqual({
+      id: "/app/button.tsx", name: "button", file: "assets/button.js",
+      exports: ["Button", "default"], chunks: ["assets/button.js", "assets/vendor.js"],
+      css: ["assets/button.css"], assets: ["assets/icon.svg"]
+    });
+  });
+
+  it("fails when a client boundary is missing from browser output", () => {
+    expect(() => createClientReferenceManifest(["/app/missing.tsx"], [])).toThrow(/was not emitted/);
   });
 });
