@@ -24,3 +24,5 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm --filter @malalang/rsc-compatibility-spike exec playwright install --with-deps chromium
+      - run: pnpm --filter @malalang/rsc-compatibility-spike test:e2e
