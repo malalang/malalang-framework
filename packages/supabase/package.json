@@ -9,9 +9,7 @@
     "./server": "./src/server.ts",
     "./session": "./src/session.ts",
     "./auth": "./src/auth.ts",
-    "./supabaseType": "./src/supabaseType.ts",
-    "./Queries/README": "./src/Queries/README.md",
-    "./Mutations/README": "./src/Mutations/README.md"
+    "./supabaseType": "./src/supabaseType.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -21,7 +19,8 @@
   "dependencies": {
     "@supabase/ssr": "catalog:",
     "@supabase/supabase-js": "catalog:",
-    "@malalang/contracts": "workspace:*"
+    "@malalang/contracts": "workspace:*",
+    "server-only": "catalog:"
   },
   "devDependencies": {
     "@malalang/tsconfig": "workspace:*",
