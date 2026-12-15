@@ -1,8 +1,9 @@
 import { createServer, type IncomingMessage, type RequestListener, type Server, type ServerResponse } from "node:http";
+import { PassThrough } from "node:stream";
 import { readFile, realpath, stat } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
 import { matchRoute, type RouteDefinition } from "@malalang/router";
-import { renderPageToString, type RenderablePageRoute } from "./render.js";
+import { renderPageToPipeableStream, renderPageToString, type RenderablePageRoute } from "./render.js";
 
 export type HttpMethod = "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE" | "OPTIONS";
 export interface RouteContext { params: Record<string, string>; }
@@ -152,16 +153,57 @@ export function createProductionServer(options: ProductionServerOptions): Server
           const values = url.searchParams.getAll(key);
           searchParams[key] = values.length > 1 ? values : values[0] ?? "";
         }
-        const rendered = renderPageToString(route, { params: match.params, searchParams });
-        if (!template.includes('<div id="root"></div>')) {
-          throw new Error("Malalang root element was not found in the built index.html.");
+        if (method === "HEAD") {
+          if (!template.includes('<div id="root"></div>')) throw new Error("Malalang root element was not found in the built index.html.");
+          response.statusCode = 200;
+          response.setHeader("content-type", "text/html; charset=utf-8");
+          response.end();
+          return;
         }
+
+        const marker = '<div id="root"></div>';
+        const markerIndex = template.indexOf(marker);
+        if (markerIndex < 0 || template.indexOf(marker, markerIndex + marker.length) >= 0) {
+          throw new Error("The built index.html must contain exactly one empty Malalang root element.");
+        }
+
         response.statusCode = 200;
         response.setHeader("content-type", "text/html; charset=utf-8");
-        response.end(method === "HEAD" ? undefined : template.replace(
-          '<div id="root"></div>',
-          '<div id="root">' + rendered + "</div>",
-        ));
+        response.setHeader("transfer-encoding", "chunked");
+        response.write(template.slice(0, markerIndex) + '<div id="root">');
+
+        let didStart = false;
+        const body = new PassThrough();
+        body.on("data", (chunk: Buffer) => response.write(chunk));
+        body.on("end", () => response.end("</div>" + template.slice(markerIndex + marker.length)));
+        body.on("error", () => {
+          if (!response.headersSent) sendJson(response, 500, { error: "Internal Server Error" });
+          else response.destroy();
+        });
+
+        const stream = renderPageToPipeableStream(
+          route,
+          { params: match.params, searchParams },
+          {
+            onShellReady() {
+              didStart = true;
+              stream.pipe(body);
+            },
+            onShellError() {
+              if (!response.headersSent) sendJson(response, 500, { error: "Internal Server Error" });
+              else response.destroy();
+            },
+            onError() {
+              if (!didStart && !response.headersSent) {
+                response.statusCode = 500;
+              }
+            }
+          },
+        );
+
+        response.once("close", () => {
+          if (!response.writableEnded) stream.abort();
+        });
       })().catch(() => {
         if (!response.headersSent) sendJson(response, 500, { error: "Internal Server Error" });
         else response.destroy();
@@ -174,4 +216,4 @@ export function createProductionServer(options: ProductionServerOptions): Server
 }
 
 export function createNodeServer(options: NodeServerOptions): Server { return createServer(createNodeRequestListener(options)); }
-export { renderPageToString, type LayoutComponent, type PageComponent, type PageRenderContext, type RenderablePageRoute } from "./render.js";
+export { renderPageToPipeableStream, renderPageToString, type LayoutComponent, type PageComponent, type PageRenderContext, type RenderablePageRoute } from "./render.js";
