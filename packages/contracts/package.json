@@ -11,12 +11,14 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "clean": "node -e \"require('node:fs').rmSync('.turbo',{recursive:true,force:true})\""
   },
   "dependencies": { "zod": "catalog:" },
   "devDependencies": {
     "@malalang/tsconfig": "workspace:*",
     "@types/node": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
