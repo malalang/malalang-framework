@@ -156,7 +156,7 @@ async function removeApp(name: string, yes: boolean): Promise<void> {
     process.stdout.write(`Remove apps/${name} and all its files? [y/N] `);
     const answer = await new Promise<string>((resolveAnswer) => {
       process.stdin.setEncoding("utf8");
-      process.stdin.once("data", (value) => resolveAnswer(value.trim()));
+      process.stdin.once("data", (value) => resolveAnswer(String(value).trim()));
     });
     if (!["y", "yes"].includes(answer.toLowerCase())) {
       console.log("Cancelled. No files were removed.");
