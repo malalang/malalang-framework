@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createJiti } from "jiti";
+import { MalalangConfigSchema } from "./config.js";
 import { assertSafeApplicationName, resolveTemplateFile, toPackageName } from "./safety.js";
 
 type TemplateManifest = {
@@ -17,6 +19,18 @@ const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const templateRoot = join(packageRoot, "templates");
 const projectRoot = process.cwd();
 const appRoot = join(projectRoot, "apps");
+
+async function loadProjectConfig() {
+  const path = join(projectRoot, "malalang.config.ts");
+  try {
+    await access(path);
+    const loaded = await createJiti(import.meta.url).import(path) as { default?: unknown };
+    return MalalangConfigSchema.parse(loaded.default ?? {});
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return MalalangConfigSchema.parse({});
+    throw error;
+  }
+}
 
 function usage(): never {
   console.log(`Malalang application platform CLI
@@ -168,7 +182,8 @@ async function main(): Promise<void> {
     if (action === "add" && rest[0]) {
       const name = rest[0];
       const templateIndex = rest.indexOf("--template");
-      const templateId = templateIndex >= 0 ? rest[templateIndex + 1] : "nextjs-landing-page";
+      const config = await loadProjectConfig();
+      const templateId = templateIndex >= 0 ? rest[templateIndex + 1] : config.templateDefaults?.application ?? "nextjs-landing-page";
       if (!templateId) throw new Error("Provide a template ID after --template.");
       return addApp(name, templateId);
     }
