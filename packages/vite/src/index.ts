@@ -179,6 +179,7 @@ export function malalang(options: MalalangPluginOptions = {}): Plugin {
   let routes: DiscoveredRoute[] = [];
   let apiRoutes: DiscoveredApiRoute[] = [];
   const clientBoundaryRoots = new Set<string>();
+  let isSsrBuild = false;
 
   async function refresh() {
     const [pages, layouts, apiFiles] = await Promise.all([
@@ -213,6 +214,7 @@ export function malalang(options: MalalangPluginOptions = {}): Plugin {
     configResolved(config) {
       root = config.root;
       appDir = resolve(root, options.appDir ?? "src/app");
+      isSsrBuild = Boolean(config.build.ssr);
     },
     async buildStart() {
       clientBoundaryRoots.clear();
@@ -284,7 +286,7 @@ export function malalang(options: MalalangPluginOptions = {}): Plugin {
         return info ? { importedIds: [...info.importedIds], dynamicallyImportedIds: [...info.dynamicallyImportedIds] } : null;
       });
       if (violations.length) this.error("Invalid client dependency graph:\\n- " + violations.join("\\n- "));
-      if (!this.environment.config.build.ssr) {
+      if (!isSsrBuild) {
         const chunks = Object.values(bundle).filter((item): item is ClientOutputChunk => item.type === "chunk");
         const manifest = createClientReferenceManifest(clientBoundaryRoots, chunks, (id) => this.getModuleInfo(id)?.exports ?? []);
         this.emitFile({ type: "asset", fileName: "malalang-client-references.json", source: JSON.stringify(manifest, null, 2) });
