@@ -1,6 +1,6 @@
 import { requireAdminUser } from "@malalang/supabase/auth";
-import { signOutAction } from "./actions";
 import { forbidden, redirect } from "next/navigation";
+import { SignOutButton } from "./SignOutButton";
 
 const areas = [
   { title: "Application control", description: "Manage platform configuration and services." },
@@ -29,9 +29,7 @@ export default async function AdminHomePage() {
           </div>
           <div className="header-actions">
             <span className="status">Foundation stage</span>
-            <form action={signOutAction}>
-              <button className="sign-out" type="submit">Sign out</button>
-            </form>
+            <SignOutButton />
           </div>
         </header>
         <div className="cards">
