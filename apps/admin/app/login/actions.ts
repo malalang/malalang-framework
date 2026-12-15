@@ -15,7 +15,11 @@ export async function loginAction(
   });
 
   if (!parsed.success) {
-    const fieldErrors = parsed.error.flatten().fieldErrors;
+    const fieldErrors: Record<string, string[]> = {};
+    for (const issue of parsed.error.issues) {
+      const field = String(issue.path[0] ?? "form");
+      (fieldErrors[field] ??= []).push(issue.message);
+    }
     return failure("VALIDATION_ERROR", "Check your email and password.", fieldErrors);
   }
 
