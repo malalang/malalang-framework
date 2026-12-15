@@ -1,9 +1,9 @@
-import { readdir } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import type { RequestListener } from "node:http";
 import type { Plugin } from "vite";
-import { createNodeRequestListener, type ApiRouteDefinition } from "@malalang/server";
-import { sortRoutes } from "@malalang/router";
+import { createNodeRequestListener, renderPageToString, type ApiRouteDefinition, type RenderablePageRoute } from "@malalang/server";
+import { matchRoute, sortRoutes } from "@malalang/router";
 
 export const MALALANG_ROUTES_ID = "virtual:malalang-routes";
 export const MALALANG_API_ROUTES_ID = "virtual:malalang-api-routes";
@@ -154,6 +154,38 @@ export function malalang(options: { appDir?: string } = {}): Plugin {
           }
           currentListener?.(request, response);
         }).catch((error: unknown) => next(error));
+      });
+
+      server.middlewares.use((request, response, next) => {
+        const method = (request.method ?? "GET").toUpperCase();
+        const url = new URL(request.url ?? "/", "http://malalang.local");
+        if (method !== "GET" || !(request.headers.accept ?? "").includes("text/html") ||
+            url.pathname === "/api" || url.pathname.startsWith("/api/")) { next(); return; }
+
+        void (async () => {
+          const template = await readFile(join(root, "index.html"), "utf8");
+          const html = await server.transformIndexHtml(url.pathname + url.search, template);
+          const module = await server.ssrLoadModule(MALALANG_ROUTES_ID) as { routes: RenderablePageRoute[] };
+          const match = matchRoute(url.pathname, module.routes);
+          if (!match) {
+            response.statusCode = 404;
+            response.setHeader("content-type", "text/html; charset=utf-8");
+            response.end(html.replace('<div id="root"></div>', '<div id="root"><main><h1>404 - Page not found</h1></main></div>'));
+            return;
+          }
+          const route = module.routes.find((item) => item.id === match.route.id);
+          if (!route) { next(); return; }
+          const searchParams: Record<string, string | string[]> = {};
+          for (const key of new Set(url.searchParams.keys())) {
+            const values = url.searchParams.getAll(key);
+            searchParams[key] = values.length > 1 ? values : values[0] ?? "";
+          }
+          const rendered = renderPageToString(route, { params: match.params, searchParams });
+          if (!html.includes('<div id="root"></div>')) throw new Error("Malalang root element was not found in index.html.");
+          response.statusCode = 200;
+          response.setHeader("content-type", "text/html; charset=utf-8");
+          response.end(html.replace('<div id="root"></div>', '<div id="root">' + rendered + "</div>"));
+        })().catch((error: unknown) => next(error));
       });
     },
     resolveId(id) {
