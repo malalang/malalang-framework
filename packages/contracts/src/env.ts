@@ -10,9 +10,7 @@ export const clientEnvSchema = sharedEnvSchema.extend({
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1).optional(),
 });
 
-export const serverEnvSchema = clientEnvSchema.extend({
-  SUPABASE_SECRET_KEY: z.string().min(1).optional(),
-});
+export const serverEnvSchema = clientEnvSchema;
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
