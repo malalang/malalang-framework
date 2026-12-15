@@ -1,6 +1,6 @@
 # Malalang Full-Stack Application Platform
 
-**Status:** Direction approved; implementation begins with the monorepo foundation.
+**Status:** Direction approved; workspace, app shells, contracts, Supabase SSR clients, and initial admin authentication are implemented on the migration branch. Lockfile generation and executable validation remain outstanding.
 **Primary objective:** Build a reusable, standards-driven full-stack application platform on top of Next.js. Malalang is not a Next.js competitor and will not maintain its own React renderer, router, compiler, or Flight implementation.
 
 ## 1. Product definition
@@ -98,10 +98,10 @@ The existing pnpm/Turborepo repository foundation is reusable. We will evolve it
 ## 7. Implementation sequence
 
 1. **Monorepo governance:** update the product objective, workspace boundaries, package naming, pnpm catalogs, Turbo tasks, Biome and strict TypeScript configuration.
-2. **Application shells:** create independently buildable `apps/client` and `apps/admin` Next.js applications with minimal route/layout fixtures.
-3. **Contracts package:** add Zod contracts, `ActionResult`, and the single environment schema.
-4. **Database package:** add Supabase clients, generated types, session/auth helpers, RLS-aware Queries and guarded Mutations.
-5. **Authorization:** implement and test role/permission checks and the admin guard at every privileged server boundary.
+2. **Application shells:** initial `apps/client` and `apps/admin` Next.js App Router shells are present; independent production builds still need CI validation.
+3. **Contracts package:** Zod login validation, the `ok`-discriminated `ActionResult`, and centralized environment schemas are present.
+4. **Database package:** Supabase browser/server clients, Next.js proxy session refresh, auth guard, local CLI configuration, canonical SQL directory, and the initial `is_admin()` predicate are scaffolded. Domain Queries, guarded Mutations, generated database types, and table-specific RLS policies wait for the product schema.
+5. **Authorization:** the initial admin sign-in flow and server-side `app_metadata.role === "admin"` guard are scaffolded. Administrator provisioning, RLS integration tests, and guards on each future mutation remain required.
 6. **Shared operational services:** add storage, revalidation, audit logging and AI only as explicit, tested modules.
 7. **Production hardening:** CI, independent Vercel project configuration, environment audits, integration tests and deployment verification.
 
