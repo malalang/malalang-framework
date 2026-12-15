@@ -11,49 +11,46 @@
 | Root admin dashboard route | `apps/admin/app/(workspace)/page.tsx` | Implemented (unverified) | Route group preserves dashboard URL `/`; protected layout and proxy both enforce admin access. |
 | Shared Zod contracts and ActionResult | `packages/contracts/src` | Partial | Login, registration, profile and ActionResult contracts exist; expand as new domains are added. |
 | Central environment validation | `packages/contracts/src/env.ts`, `public-env.ts` | Implemented (unverified) | Server and browser-safe contracts are separated; server-only secret key is optional and never part of public env. Tests must be rerun. |
-| Client authentication | `apps/client/app/login`, `register`, `auth/callback` | Implemented (unverified) | Registration, sign-in and code-exchange callback are present; verify with configured platform Supabase Auth. |
-| Protected account and sign-out | `apps/client/app/account` | Implemented (unverified) | Server-side authenticated guard protects the page; test real sessions. |
-| Platform Supabase clients/session | `packages/supabase/src` | Implemented (scaffold) | Browser/server clients and proxy helper use the consuming app's platform environment; integration-test cookie refresh. |
-| Elevated server-only Supabase client | `packages/supabase/src/admin.ts` | Implemented (unverified) | Separate `@malalang/supabase/admin` entry point reads server-only `SUPABASE_SECRET_KEY`; verify server-only bundling and least-privilege usage. |
-| Platform/product database ownership | ADR 0004 | Documented decision | Platform migrations/types belong to Malalang; generated products must own independent projects, migrations, types, Auth and Storage. CLI/template enforcement remains missing. |
-| Trusted admin authorization | `packages/supabase/src/auth.ts`, SQL | Partial | Server-managed `app_metadata.role` guard and SQL predicate exist; provision an admin and test runtime RLS. |
-| Auth guard returns verified client | `packages/supabase/src/auth.ts` | Implemented (unverified) | Authenticated/admin guard now returns the verified server client with the user. |
-| Read-only Queries | `packages/supabase/src/Queries/*` | Missing | Implement typed read-only modules after actual platform database type generation. |
-| Guarded Mutations | `packages/supabase/src/Mutations/*` | Missing | Implement profile mutation with authenticated ownership and admin writes with `requireAdminUser()`. |
+| One Supabase project per app | ADR 0004/0005 | Accepted architecture | Each app uses one project for business data, Supabase Auth and Storage; generated products have independent projects. |
+| Built-in customizable authentication | Supabase auth package + app routes | Partial | Initial client login/register/callback and admin login exist. Password reset/update, full reusable auth API and customization/provider configuration remain. |
+| Platform Supabase clients/session | `packages/supabase/src` | Implemented (scaffold) | Browser/server clients and proxy helper use the consuming app's environment; integration-test cookie refresh. |
+| Elevated server-only Supabase client | `packages/supabase/src/admin.ts` | Implemented (unverified) | Separate server-only entry point reads `SUPABASE_SECRET_KEY`; verify server-only bundling and least-privilege usage. |
+| SQL-first schema ownership | ADR 0005 | Accepted architecture | SQL migrations are source of truth; customization and append-only migration rules documented. |
+| Terminal database scaffolding | Planned `packages/cli` | Missing | Implement `db create` generating SQL, Query, Mutation and test starters without overwriting custom files. |
+| Schema introspection and type generation | CLI + Supabase CLI | Partial | Atomic platform typegen script exists but is unrun; product-specific CLI generation is missing. |
+| Read-only Queries | Product `src/server/database/Queries/*` | Missing | Implement typed query generation after schema introspection; rely on RLS. |
+| Guarded Mutations | Product `src/server/database/Mutations/*` | Missing | Generate typed writes with Zod validation; use user-scoped client/RLS; explicit server guards for privileged operations. |
 | Generated platform database types | `packages/supabase/src/supabaseType.ts` | Missing | Current file remains a placeholder; apply platform migrations and generate from the live local schema. |
-| Safe type generation | `packages/supabase/scripts/gen-types.mjs` | Implemented (not run) | Generator checks output, formats a temporary file and replaces output only on success. |
 | Platform SQL migrations and RLS | `packages/supabase/supabase/migrations/*` | Implemented (not run) | Admin/profile migrations exist; run `pnpm db:reset` and `pnpm db:test`. |
+| RLS safe defaults | SQL templates/CLI | Missing | New tables must enable RLS and must not receive permissive policies automatically. |
 | Profile RLS behavior tests | `packages/supabase/supabase/tests/database/*` | Implemented (not run) | pgTAP covers own-profile reads/writes, cross-user isolation and admin reads. |
-| Product application generator | CLI and templates | Missing | Generate product-owned Supabase env examples, migration directory, type-generation config and independent deployment setup; never copy platform DB credentials/migrations. |
+| GitLab migration validation | GitLab CI template | Missing | MR jobs need isolated local DB migration/test/type checks without production secrets. |
+| Protected GitLab-to-Supabase deploy | GitLab CI template | Missing | Protected production branch only; protected per-app variables; apply committed migrations via Supabase CLI. |
+| Product application generator | CLI and templates | Missing | Generate independent app structure and one Supabase environment contract; do not copy platform migrations/types. |
 | Storage upload boundary | Supabase package + app actions | Missing | Server-only authorization, content/size validation, ownership and bucket policy. |
-| Cache definitions | Supabase package / app query layer | Missing | Add tags/lifetimes only when actual cached queries exist; test invalidation. |
-| Revalidation contract and endpoint | contracts + app route handlers | Missing | Validate secret, allowlisted tags/paths and caller authorization. |
-| Admin design system | `apps/admin/app/globals.css`, local components | Partial | Semantic tokens, light/dark token scopes, responsive shell and focus styles exist; reusable primitives and frontend audit remain. |
-| Client design tokens | `apps/client/app/globals.css` | Partial | Semantic tokens, dark scope, responsive auth styles and focus states exist; visual audit remains. |
-| Metadata and brand assets | App layouts/pages | Partial | Root and key page metadata exist; icons, favicons, manifest and verified brand assets remain. |
-| Explicit package exports | Internal package manifests | Partial | Explicit exports exist; add an export for each new public module and keep boundaries narrow. |
-| pnpm lockfile and frozen install | Root workspace / GitLab CI | Missing | Generate and commit `pnpm-lock.yaml`; switch CI to `pnpm install --frozen-lockfile`. |
-| Biome + strict TypeScript | Root config / package configs | Partial | Configurations exist; rerun lint/typecheck and fix all findings. |
-| Tests and production builds | GitLab CI | Missing validation | Earlier run passed 7 tests and typecheck; new changes require a fresh full run. |
-| Supabase migration and type-generation run | GitLab/local Supabase | Missing validation | Requires a Docker-capable Supabase environment; no successful run is claimed. |
-| Independent Vercel deployments | Vercel project settings | Missing validation | Verify client/admin root directories, environment variables, preview and production runtime. |
+| Cache definitions/revalidation | contracts + app query layer | Missing | Add tags/lifetimes and validated revalidation only when actual cached queries exist. |
+| Admin/client design systems | app CSS and local components | Partial | Semantic tokens and responsive foundations exist; visual audit and remaining modules are outstanding. |
+| pnpm lockfile and frozen install | Root workspace / GitLab CI | Missing | Generate and commit `pnpm-lock.yaml`; switch CI to frozen install. |
+| Tests and production builds | GitLab CI | Missing validation | Earlier run passed 7 tests and typecheck; latest architecture changes require fresh full run. |
+| Supabase migration and type-generation run | GitLab/local Supabase | Missing validation | Requires Docker-capable Supabase environment; no successful run is claimed. |
+| Independent Vercel deployments | Vercel project settings | Missing validation | Verify client/admin root directories, env vars, preview and production runtime. |
 
-## Authorization rule for mutations
+## Authorization and data access rules
 
-The architecture distinguishes **privileged writes** from **user-owned writes**:
-
-- Admin/business administration mutations must call `requireAdminUser()` before writing.
-- A user editing their own profile must call `requireAuthenticatedUser()`, derive the row ID from the verified Auth user, and rely on RLS as a second boundary.
-- Never accept an arbitrary user ID from form data for a self-service write.
-- Queries remain read-only and rely on RLS; do not put authorization side effects in Queries.
-- Storage object uploads are writes and must execute server-side after authorization and byte-level validation.
+- Queries are read-only and use the user's scoped client; RLS controls row visibility.
+- Mutations are the only generated business write modules and validate untrusted input with Zod.
+- User-owned writes derive identity from the verified Supabase Auth user, never from an arbitrary client-supplied user ID.
+- Privileged writes require explicit server-side authorization. Elevated keys are never exposed to browsers.
+- Authentication proves identity; authorization determines access. Never trust client-editable `user_metadata` for roles.
+- SQL migrations are append-only after deployment. New tables enable RLS and have no permissive access policy until a developer explicitly adds policies.
 
 ## Milestone exit criteria
 
-1. **Foundation compliance:** lockfile, frozen install, safe type generation, strict checks and this matrix kept current.
-2. **Backend functionality:** actual platform Queries/Mutations, generated schema types, RLS tests, storage and revalidation.
-3. **Application architecture:** complete client/admin route structure, metadata, design tokens and reusable local admin primitives.
-4. **Product generation:** independently configured product skeleton with its own Supabase environment, migrations, generated types and deployment configuration.
-5. **Production readiness:** independent Vercel builds, environment audit, runtime/browser verification and all required CI checks green.
+1. **Foundation:** lockfile, frozen install, strict checks and docs.
+2. **Supabase/auth:** complete reusable auth flows, customization API and runtime tests.
+3. **SQL/CLI:** create/reset/types/generate/test commands with conflict-safe generated files and pgTAP tests.
+4. **GitLab deployment:** isolated MR validation and protected migration deployment to each application's own Supabase project.
+5. **Product generator:** generated app demonstrates the complete workflow with its own single Supabase project.
+6. **Production readiness:** Vercel builds, environment audit, runtime/browser verification and all required CI checks green.
 
-Do not mark a row complete based only on documentation or a scaffold. Link executable test/build evidence in the PR before changing status to complete.
+Do not mark a row complete based only on documentation or a scaffold. Link executable test/build evidence before changing status to complete.
