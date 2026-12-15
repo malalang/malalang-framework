@@ -1,5 +1,5 @@
 import { createElement, type ComponentType, type ReactNode } from "react";
-import { renderToString } from "react-dom/server";
+import { renderToPipeableStream, renderToString, type PipeableStream, type RenderToPipeableStreamOptions } from "react-dom/server";
 
 export interface PageRenderContext {
   params: Record<string, string>;
@@ -22,15 +22,28 @@ export interface RenderablePageRoute {
  * Layouts are supplied from outermost to innermost and are composed in that
  * order, matching the filesystem layout hierarchy.
  */
-export function renderPageToString(
-  route: RenderablePageRoute,
-  context: PageRenderContext,
-): string {
+function createPageTree(route: RenderablePageRoute, context: PageRenderContext): ReactNode {
   let tree: ReactNode = createElement(route.component, context);
 
   for (const Layout of [...(route.layouts ?? [])].reverse()) {
     tree = createElement(Layout, null, tree);
   }
 
-  return renderToString(tree);
+  return tree;
+}
+
+export function renderPageToString(
+  route: RenderablePageRoute,
+  context: PageRenderContext,
+): string {
+  return renderToString(createPageTree(route, context));
+}
+
+/** Stream a matched page and its layouts using React's Node streaming renderer. */
+export function renderPageToPipeableStream(
+  route: RenderablePageRoute,
+  context: PageRenderContext,
+  options: RenderToPipeableStreamOptions = {},
+): PipeableStream {
+  return renderToPipeableStream(createPageTree(route, context), options);
 }
