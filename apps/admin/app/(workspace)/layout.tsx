@@ -1,6 +1,7 @@
 import { requireAdminUser } from "@malalang/supabase/auth";
 import { forbidden, redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { PageHeader } from "../../components/ui/page-header";
 import { SignOutButton } from "../SignOutButton";
 
 export const dynamic = "force-dynamic";
@@ -16,20 +17,20 @@ export default async function WorkspaceLayout({ children }: Readonly<{ children:
       <aside className="sidebar">
         <div className="brand">malalang<span>.</span></div>
         <p className="side-label">WORKSPACE</p>
-        <a className="active" href="/">Overview</a>
+        <a className="active" href="/" aria-current="page">Overview</a>
       </aside>
       <section className="content">
-        <header>
-          <div>
-            <p className="eyebrow">ADMINISTRATION</p>
-            <h1>Platform workspace</h1>
-            <p className="muted">Manage your Malalang platform.</p>
-          </div>
-          <div className="header-actions">
-            <span className="status">Foundation stage</span>
-            <SignOutButton />
-          </div>
-        </header>
+        <PageHeader
+          eyebrow="ADMINISTRATION"
+          title="Platform workspace"
+          description="Manage your Malalang platform."
+          actions={
+            <div className="header-actions">
+              <span className="status">Foundation stage</span>
+              <SignOutButton />
+            </div>
+          }
+        />
         {children}
       </section>
     </main>
