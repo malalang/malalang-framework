@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { access, mkdir, rm, writeFile } from "node:fs/promises";
-import { isAbsolute, relative, resolve } from "node:path";
+import { isAbsolute, relative as relativePath, resolve } from "node:path";
 import { Command } from "commander";
 
 const cli = new Command();
@@ -11,7 +11,7 @@ cli.name("create-malalang")
   .option("--template <template>", "Project starter", "basic")
   .parse();
 
-const [name] = cli.args;
+const name = cli.args[0] ?? "my-malalang-app";
 const { packageScope: scope, template } = cli.opts();
 
 function validate() {
@@ -164,7 +164,7 @@ async function main() {
   try {
     for (const [relative, content] of Object.entries(files)) {
       const destination = resolve(target, relative);
-      const rel = relative(target, destination);
+      const rel = relativePath(target, destination);
       if (rel.startsWith("..") || isAbsolute(rel)) throw new Error("Unsafe generated path: " + relative);
       await mkdir(resolve(destination, ".."), { recursive: true });
       await writeFile(destination, content, { flag: "wx" });
