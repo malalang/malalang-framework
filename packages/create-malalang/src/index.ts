@@ -48,7 +48,7 @@ const files = {
       build: "turbo run build", dev: "turbo run dev",
       "dev:client": "pnpm --filter " + scope + "/client dev",
       "dev:admin": "pnpm --filter " + scope + "/admin dev",
-      typecheck: "turbo run typecheck", lint: "biome check .", clean: "turbo run clean"
+      typecheck: "turbo run typecheck", lint: "biome lint .", clean: "turbo run clean"
     },
     devDependencies: { "@biomejs/biome": "catalog:", "@types/node": "catalog:", turbo: "catalog:", typescript: "catalog:" }
   }),
