@@ -58,7 +58,7 @@ const files = {
     '  "@supabase/supabase-js": "2.120.0"', '  "@types/node": "^22.15.0"',
     '  "@types/react": "^19.2.0"', '  "@types/react-dom": "^19.2.0"',
     '  next: "16.5.1"', '  react: "^19.2.0"', '  react-dom: "^19.2.0"',
-    '  "server-only": "^0.0.1"', '  turbo: "^2.5.0"', '  typescript: "^5.9.3"'
+    '  "server-only": "^0.0.1"', '  turbo: "^2.5.0"', '  typescript: "^5.9.3"', '  zod: "^4.1.0"'
   ),
   "turbo.json": json({ "$schema": "https://turborepo.com/schema.json", tasks: {
     build: { dependsOn: ["^build"], outputs: [".next/**", "!.next/cache/**", "dist/**"] },
