@@ -4,6 +4,8 @@ Standalone generator for a new Malalang full-stack application platform. Generat
 
 ## Usage
 
+The package is not published to npm yet. After publication, run:
+
 ```bash
 pnpm dlx create-malalang my-store
 cd my-store
