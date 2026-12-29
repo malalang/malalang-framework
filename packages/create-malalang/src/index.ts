@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { access, mkdir, rm, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { isAbsolute, relative, resolve } from "node:path";
 import { Command } from "commander";
 
 const cli = new Command();
@@ -15,7 +15,7 @@ const [name] = cli.args;
 const { packageScope: scope, template } = cli.opts();
 
 function validate() {
-  if (!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(name ?? "") || name.length > 100) {
+  if (typeof name !== "string" || name.length > 100 || !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(name)) {
     throw new Error("Project name must be lowercase kebab-case, for example my-store.");
   }
   if (!/^@[a-z0-9][a-z0-9-]*$/.test(scope)) throw new Error("Package scope must look like @acme.");
@@ -158,13 +158,14 @@ async function main() {
     await access(target);
     throw new Error('Destination "' + name + '" already exists. No files were changed.');
   } catch (error) {
-    if (error && error.code !== "ENOENT") throw error;
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
   await mkdir(target, { recursive: false });
   try {
     for (const [relative, content] of Object.entries(files)) {
       const destination = resolve(target, relative);
-      if (!destination.startsWith(target + "/")) throw new Error("Unsafe generated path: " + relative);
+      const rel = relative(target, destination);
+      if (rel.startsWith("..") || isAbsolute(rel)) throw new Error("Unsafe generated path: " + relative);
       await mkdir(resolve(destination, ".."), { recursive: true });
       await writeFile(destination, content, { flag: "wx" });
     }
