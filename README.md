@@ -92,6 +92,7 @@ pnpm lint
 pnpm typecheck
 pnpm test
 pnpm build
+pnpm test:create-malalang
 ```
 
 GitLab CI is the planned validation and SQL deployment path. Vercel builds/deploys the Next.js apps but does not replace unit tests, database tests or security review. Do not describe checks as passing unless they have actually run.
