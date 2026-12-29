@@ -25,7 +25,8 @@
     "gen:types": "pnpm --filter @malalang/supabase supabase:types",
     "clean": "turbo run clean",
     "malalang": "pnpm --filter @malalang/platform-cli build && node packages/platform-cli/dist/index.js",
-    "test:cli:smoke": "node scripts/cli-smoke-test.mjs"
+    "test:cli:smoke": "node scripts/cli-smoke-test.mjs",
+    "test:create-malalang": "pnpm --dir packages/create-malalang install --ignore-workspace --no-frozen-lockfile && pnpm --dir packages/create-malalang typecheck && pnpm --dir packages/create-malalang test"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
