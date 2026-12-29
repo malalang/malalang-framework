@@ -11,9 +11,10 @@ It provides a consistent foundation for building and operating independent busin
 - `packages/contracts` — shared Zod schemas, inferred types, action results, and environment validation.
 - `packages/supabase` — reusable Supabase client/session/auth integration plus migrations and generated types for the Malalang platform database.
 - `packages/config/typescript` — shared strict TypeScript configurations.
-- `packages/cli` — CLI foundation; the Next.js app/template management and database workflows are being implemented.
+- `packages/platform-cli` — the official Next.js application and template management CLI.
+- `packages/create-malalang` — the standalone project-generator package, under development.
 
-The original custom-runtime packages are retained as historical/experimental work and are excluded from the active pnpm workspace.
+The previous custom runtime and Vite-based CLI have been retired. They are not part of the Malalang Next.js application platform.
 
 ## Generated application model
 
