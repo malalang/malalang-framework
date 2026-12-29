@@ -29,7 +29,6 @@ const appPackage = (app, port) => json({
   scripts: { dev: "next dev --port " + port, build: "next build", start: "next start --port " + port, typecheck: "tsc --noEmit" },
   dependencies: {
     next: "catalog:", react: "catalog:", "react-dom": "catalog:",
-    "@supabase/ssr": "catalog:", "@supabase/supabase-js": "catalog:",
     [scope + "/contracts"]: "workspace:*", [scope + "/supabase"]: "workspace:*"
   },
   devDependencies: {
@@ -108,7 +107,7 @@ const files = {
   "packages/config/typescript/nextjs.json": '{\n  "$schema": "https://json.schemastore.org/tsconfig",\n  "extends": "./base.json",\n  "compilerOptions": { "plugins": [{ "name": "next" }] }\n}\n',
   "packages/contracts/package.json": json({
     name: scope + "/contracts", version: "0.1.0", private: true, type: "module", sideEffects: false,
-    exports: { "./env": "./src/env.ts" }, dependencies: { zod: "^4.1.0" },
+    exports: { "./env": "./src/env.ts" }, dependencies: { zod: "catalog:" },
     devDependencies: { [scope + "/tsconfig"]: "workspace:*", typescript: "catalog:" },
     scripts: { typecheck: "tsc --noEmit" }
   }),
