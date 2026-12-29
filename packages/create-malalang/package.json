@@ -14,7 +14,8 @@
     "build": "tsup src/index.ts --format esm --dts --bundle",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "pnpm build && node --test test/*.test.mjs",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "prepack": "pnpm build"
   },
   "dependencies": {
     "commander": "^13.1.0"
