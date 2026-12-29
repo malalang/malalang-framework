@@ -5,15 +5,24 @@
       "dependsOn": [
         "^build"
       ],
-      "env": [
-        "NEXT_PUBLIC_SUPABASE_URL",
-        "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
-        "SUPABASE_SECRET_KEY"
-      ],
       "outputs": [
         ".next/**",
         "!.next/cache/**",
         "dist/**"
+      ]
+    },
+    "@malalang/client#build": {
+      "env": [
+        "NEXT_PUBLIC_SUPABASE_URL",
+        "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+        "SUPABASE_SECRET_KEY"
+      ]
+    },
+    "@malalang/admin#build": {
+      "env": [
+        "NEXT_PUBLIC_SUPABASE_URL",
+        "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+        "SUPABASE_SECRET_KEY"
       ]
     },
     "dev": {
