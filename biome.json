@@ -16,7 +16,8 @@
       "*.json",
       "*.yaml",
       "packages/platform-cli/**",
-      "scripts/**"
+      "scripts/**",
+      "packages/create-malalang/**"
     ]
   },
   "formatter": {

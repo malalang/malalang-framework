@@ -1,6 +1,6 @@
 # Malalang Full-Stack Application Platform
 
-**Status:** Direction approved; workspace, app shells, contracts, Supabase SSR clients, initial platform authentication, and the application/template architecture decision are documented on the migration branch. The Next.js app/template CLI, database workflow, customizable auth API, lockfile generation and executable validation remain outstanding.
+**Status:** Direction approved; workspace, app shells, contracts, Supabase SSR clients, initial platform authentication, and the application/template architecture decision are documented on the migration branch. The Next.js app/template CLI and initial standalone project generator are implemented; database workflow, customizable auth API, clean lockfile generation and generated-product executable validation remain outstanding.
 **Primary objective:** Build a reusable, standards-driven full-stack application platform on top of Next.js. Malalang is not a Next.js competitor and will not maintain its own React renderer, router, compiler, or Flight implementation.
 
 ## 1. Product definition

@@ -12,7 +12,7 @@ It provides a consistent foundation for building and operating independent busin
 - `packages/supabase` — reusable Supabase client/session/auth integration plus migrations and generated types for the Malalang platform database.
 - `packages/config/typescript` — shared strict TypeScript configurations.
 - `packages/platform-cli` — the official Next.js application and template management CLI.
-- `packages/create-malalang` — the standalone project-generator package, under development.
+- `packages/create-malalang` — standalone generator for new Next.js client/admin monorepo projects.
 
 The previous custom runtime and Vite-based CLI have been retired. They are not part of the Malalang Next.js application platform.
 
@@ -92,6 +92,7 @@ pnpm lint
 pnpm typecheck
 pnpm test
 pnpm build
+pnpm test:create-malalang
 ```
 
 GitLab CI is the planned validation and SQL deployment path. Vercel builds/deploys the Next.js apps but does not replace unit tests, database tests or security review. Do not describe checks as passing unless they have actually run.
@@ -170,4 +171,4 @@ The implementation follows the `malalang/architecture` standards repository. See
 
 ## Migration status
 
-The branch includes client registration/sign-in, an email-confirmation callback, protected account and admin routes, Supabase clients and initial platform SQL migrations/RLS tests. The current database type file remains a placeholder until local migrations are applied and type generation is run. The Next.js app/template CLI, SQL-to-Query/Mutation generator, full customizable authentication package, GitLab Supabase deployment template, product generator, lockfile and verified production builds remain outstanding. Existing custom runtime code is not the active application framework.
+The branch includes client registration/sign-in, an email-confirmation callback, protected account and admin routes, Supabase clients and initial platform SQL migrations/RLS tests. The current database type file remains a placeholder until local migrations are applied and type generation is run. The standalone project generator now scaffolds the initial Next.js monorepo structure. SQL-to-Query/Mutation generation, the full customizable authentication package, GitLab Supabase deployment template, clean tarball validation, and verified generated-product production builds remain outstanding. Existing custom runtime code is not the active application framework.
